@@ -17,16 +17,20 @@ public class TileClass : ScriptableObject
     public List<FuncType> digList;
     // 破坏时间
     public float digTime;
+    // 掉落物
+    public InventoryItem dropItem;
+    // 掉落数量
+    public int dropCount;
     
     public int GetLayer()
     {
         return (int)layer;
     }
 
-    public bool CanBeDug(ItemType itemType)
+    public bool CanBeDug(InventoryItem item)
     {
-        if (itemType == ItemType.NULL) return false;
-        return digList.Any(func => GameManager.instance.itemDict[itemType].HasFunc(func));
+        if (!item) return false;
+        return digList.Any(item.HasFunc);
     }
 }
 

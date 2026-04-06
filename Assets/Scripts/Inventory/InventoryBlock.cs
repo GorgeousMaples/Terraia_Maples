@@ -9,8 +9,6 @@ public class InventoryBlock : MonoBehaviour
     public Image borderImage;
     // 物品图标
     public Image itemImage;
-    // 物品类型
-    private InventoryItem item;
     // 标号文本
     public TextMeshProUGUI indexText;
     // 堆叠数文本
@@ -21,6 +19,8 @@ public class InventoryBlock : MonoBehaviour
     private int index;
     // 堆叠数
     public int stackCount { get; private set; } = 0;
+    // 物品类型
+    public InventoryItem item { get; private set; }
     // 类型
     public ItemType itemType => item.type;
 
@@ -33,7 +33,7 @@ public class InventoryBlock : MonoBehaviour
 
     public void SetItem(InventoryItem item)
     {
-        if (item == null)
+        if (item is null)
         {
             this.item = null;
             itemImage.enabled = false;
@@ -61,6 +61,7 @@ public class InventoryBlock : MonoBehaviour
 
     public void AddStack(int i)
     {
-        SetStack(stackCount + i);
+        if (stackCount + i > 0) SetStack(stackCount + i);
+        else SetItem(null);
     }
 }

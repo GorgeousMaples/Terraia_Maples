@@ -36,5 +36,5 @@ public enum FuncType
 // 道具类型
 public enum ItemType
 {
-    铁剑, 铁镐, 铁斧, 泥土, 石头, 铁矿, 铁锭, 木头, 史莱姆粘液, NULL
+    铁剑, 铁镐, 铁斧, 泥土, 石头, 铁矿, 铁锭, 木材, 史莱姆粘液
 }

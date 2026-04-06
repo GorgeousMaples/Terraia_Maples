@@ -28,9 +28,18 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             ""id"": ""109a24ba-6187-49ae-9d1e-defd22931aa1"",
             ""actions"": [
                 {
-                    ""name"": ""UseProp"",
+                    ""name"": ""Dig"",
                     ""type"": ""Button"",
                     ""id"": ""4c5fc13c-6911-4ff4-a7cc-d999fdb92643"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Place"",
+                    ""type"": ""Button"",
+                    ""id"": ""3b3ad209-f6fd-4bb6-8600-bbb71694e09e"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -42,10 +51,21 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""76f8cb79-51f1-4120-8a21-d45167e0bb06"",
                     ""path"": ""<Mouse>/leftButton"",
-                    ""interactions"": """",
+                    ""interactions"": ""Hold"",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""UseProp"",
+                    ""action"": ""Dig"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""1fae12af-a920-43d9-820c-d846f4799658"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": ""Press"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Place"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -56,7 +76,8 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
 }");
         // GamePlay
         m_GamePlay = asset.FindActionMap("GamePlay", throwIfNotFound: true);
-        m_GamePlay_UseProp = m_GamePlay.FindAction("UseProp", throwIfNotFound: true);
+        m_GamePlay_Dig = m_GamePlay.FindAction("Dig", throwIfNotFound: true);
+        m_GamePlay_Place = m_GamePlay.FindAction("Place", throwIfNotFound: true);
     }
 
     public void Dispose()
@@ -118,12 +139,14 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
     // GamePlay
     private readonly InputActionMap m_GamePlay;
     private List<IGamePlayActions> m_GamePlayActionsCallbackInterfaces = new List<IGamePlayActions>();
-    private readonly InputAction m_GamePlay_UseProp;
+    private readonly InputAction m_GamePlay_Dig;
+    private readonly InputAction m_GamePlay_Place;
     public struct GamePlayActions
     {
         private @PlayerInput m_Wrapper;
         public GamePlayActions(@PlayerInput wrapper) { m_Wrapper = wrapper; }
-        public InputAction @UseProp => m_Wrapper.m_GamePlay_UseProp;
+        public InputAction @Dig => m_Wrapper.m_GamePlay_Dig;
+        public InputAction @Place => m_Wrapper.m_GamePlay_Place;
         public InputActionMap Get() { return m_Wrapper.m_GamePlay; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -133,16 +156,22 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_GamePlayActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_GamePlayActionsCallbackInterfaces.Add(instance);
-            @UseProp.started += instance.OnUseProp;
-            @UseProp.performed += instance.OnUseProp;
-            @UseProp.canceled += instance.OnUseProp;
+            @Dig.started += instance.OnDig;
+            @Dig.performed += instance.OnDig;
+            @Dig.canceled += instance.OnDig;
+            @Place.started += instance.OnPlace;
+            @Place.performed += instance.OnPlace;
+            @Place.canceled += instance.OnPlace;
         }
 
         private void UnregisterCallbacks(IGamePlayActions instance)
         {
-            @UseProp.started -= instance.OnUseProp;
-            @UseProp.performed -= instance.OnUseProp;
-            @UseProp.canceled -= instance.OnUseProp;
+            @Dig.started -= instance.OnDig;
+            @Dig.performed -= instance.OnDig;
+            @Dig.canceled -= instance.OnDig;
+            @Place.started -= instance.OnPlace;
+            @Place.performed -= instance.OnPlace;
+            @Place.canceled -= instance.OnPlace;
         }
 
         public void RemoveCallbacks(IGamePlayActions instance)
@@ -162,6 +191,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
     public GamePlayActions @GamePlay => new GamePlayActions(this);
     public interface IGamePlayActions
     {
-        void OnUseProp(InputAction.CallbackContext context);
+        void OnDig(InputAction.CallbackContext context);
+        void OnPlace(InputAction.CallbackContext context);
     }
 }

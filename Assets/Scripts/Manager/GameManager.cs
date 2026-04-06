@@ -79,7 +79,11 @@ public class GameManager : Singleton<GameManager>
     // 物品字典
     public Dictionary<ItemType, InventoryItem> itemDict;
     // 当前选择的物品
-    private ItemType selectedItem => UIManager.instance.inventoryBar.selectedItem;
+    private InventoryItem selectedItem => UIManager.instance.inventoryBar.selectedItem;
+    // 方位
+    private (int, int)[] dirs = { (-1, 0), (1, 0), (0, -1), (0, 1) };
+    // 掉落物管理器
+    private DropItemManager dropItemManager => DropItemManager.instance;
     
     protected override void OnAwake()
     {
@@ -105,6 +109,7 @@ public class GameManager : Singleton<GameManager>
 
     private void Update()
     {
+        PlaceBlock();
         DigBlock();
     }
     
@@ -128,11 +133,13 @@ public class GameManager : Singleton<GameManager>
     }
     
     // 破坏瓦片
-    private void RemoveTile(int layer, int x, int y)
+    private TileClass RemoveTile(int layer, int x, int y)
     {
-        if (tileData[layer, x, y] == null) return;
+        if (tileData[layer, x, y] == null) return null;
         tilemaps[layer].SetTile(new Vector3Int(x, y, 0), null);
+        var item = tileData[layer, x, y];
         tileData[layer, x, y] = null;
+        return item;
     }
 
     // 初始化地图
@@ -319,11 +326,11 @@ public class GameManager : Singleton<GameManager>
         if (!isDigging)
         {
             // 按下鼠标，开始挖掘
-            if (actions.UseProp.IsPressed() && IsWithinDistance())
+            if (actions.Dig.IsPressed() && IsWithinDistance())
             {
                 var pos = GetTilePosUnderMouse();
                 var tile = tileData[pos.z, pos.x, pos.y];
-                if (tile != null && tile.isDestructible && tile.CanBeDug(selectedItem))
+                if (tile is not null && tile.isDestructible && tile.CanBeDug(selectedItem))
                 {
                     lockedPos = pos;
                     digClock.SetCoolDownTime(tile.digTime);
@@ -334,8 +341,9 @@ public class GameManager : Singleton<GameManager>
         }
         else
         {
+            var pos = GetTilePosUnderMouse();
             // 如果鼠标松开了，或者鼠标移开，则停止挖掘
-            if (actions.UseProp.WasReleasedThisFrame() || lockedPos != GetTilePosUnderMouse() || !IsWithinDistance())
+            if (actions.Dig.WasReleasedThisFrame() || lockedPos != pos || !IsWithinDistance())
             {
                 isDigging = false;
                 digClock.Reset();
@@ -352,21 +360,56 @@ public class GameManager : Singleton<GameManager>
                     if (list != null)
                     {
                         var layer = tileAtlas.tree.GetLayer();
+                        TileClass tile = null;
                         foreach (var (i, j) in list)
                         {
-                            RemoveTile(layer, i, j);
+                            tile = RemoveTile(layer, i, j);
                         }
                         // 将其从字典中移除
                         treeDict[lockedPos.x, lockedPos.y] = null;
+                        var count = tile.dropCount * list.Count / 2;
+                        dropItemManager.GenerateItem(tile.dropItem, count, pos);
                     }
                     else
                     {
-                        RemoveTile(lockedPos.z, lockedPos.x, lockedPos.y);
+                        var tile = RemoveTile(lockedPos.z, lockedPos.x, lockedPos.y);
+                        // 判断是否有掉落物
+                        if (tile.dropItem is not null)
+                        {
+                            dropItemManager.GenerateItem(tile.dropItem, tile.dropCount, pos);
+                        }
                     }
                     isDigging = false;
                     digClock.Reset();
                 }
             }
         }
+    }
+    
+    // 放置物品
+    private void PlaceBlock()
+    {
+        if (!actions.Place.WasPressedThisFrame()) return;
+        // 如果瓦片为空，则不能放置
+        if (selectedItem == null || selectedItem.placeTile == null) return;
+        var pos = GetTilePosUnderMouse();
+        var tile = tileData[pos.z, pos.x, pos.y];
+        // 如果放置处有方块，则也不能放置
+        if (tile != null) return;
+        // 检测周围是否有方块（只在 Ground 层中检测）
+        const int layer = (int)Layers.Ground;
+        var flag = false;
+        foreach (var (i, j) in dirs)
+        {
+            if (tileData[layer, pos.x + i, pos.y + j] == null) continue;
+            flag = true;
+            break;
+        }
+        // 如果周围没有方块，则不能放置
+        if (!flag) return;
+        // 放置方块
+        PlaceTile(selectedItem.placeTile, pos.x, pos.y);
+        // 减少物品
+        UIManager.instance.inventoryBar.AddCurStack(-1);
     }
 }

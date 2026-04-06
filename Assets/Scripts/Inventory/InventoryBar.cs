@@ -18,8 +18,8 @@ public class InventoryBar : MonoBehaviour
     // 被选择的下标
     private int selectedIndex = -1;
     // 当前类型
-    public ItemType selectedItem => selectedIndex >= 0 && selectedIndex < blocks.Length ? 
-        blocks[selectedIndex].itemType : ItemType.NULL;
+    public InventoryItem selectedItem => selectedIndex >= 0 && selectedIndex < blocks.Length ? 
+        blocks[selectedIndex].item : null;
     // 道具字典
     private Dictionary<ItemType, InventoryItem> itemDict => GameManager.instance.itemDict;
 
@@ -71,5 +71,49 @@ public class InventoryBar : MonoBehaviour
     {
         blocks[index].SetItem(itemDict[item]);
         blocks[index].SetStack(count);
+    }
+
+    // 添加当前物品的数量
+    public void AddCurStack(int num)
+    {
+        if (selectedIndex < 0 || selectedIndex >= blocks.Length) return;
+        blocks[selectedIndex].AddStack(num);
+    }
+    
+    // 拾取物品
+    public bool PickupItem(DropItem dropItem)
+    {
+        var itemType = dropItem.item.type;
+        // 空位
+        var nullIndex = -1;
+        // 拾取物位
+        var itemIndex = -1;
+        for (var i = 0; i < blocks.Length; i++)
+        {
+            var block = blocks[i];
+            if (block.item is null)
+            {
+                if (nullIndex == -1) nullIndex = i;
+            }
+            else
+            {
+                if (block.itemType == itemType) itemIndex = i;
+            }
+            if (nullIndex != -1 && itemIndex != -1) break;
+        }
+
+        if (itemIndex == -1 && nullIndex == -1) return false;
+
+        if (itemIndex != -1)
+        {
+            blocks[itemIndex].AddStack(dropItem.count);
+        } 
+        else if (nullIndex != -1)
+        {
+            blocks[nullIndex].SetItem(dropItem.item);
+            blocks[nullIndex].AddStack(dropItem.count);
+        }
+        DropItemManager.instance.ReturnItem(dropItem);
+        return true;
     }
 }

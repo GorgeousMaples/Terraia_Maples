@@ -6,9 +6,18 @@
             "id": "109a24ba-6187-49ae-9d1e-defd22931aa1",
             "actions": [
                 {
-                    "name": "UseProp",
+                    "name": "Dig",
                     "type": "Button",
                     "id": "4c5fc13c-6911-4ff4-a7cc-d999fdb92643",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Place",
+                    "type": "Button",
+                    "id": "3b3ad209-f6fd-4bb6-8600-bbb71694e09e",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -20,10 +29,21 @@
                     "name": "",
                     "id": "76f8cb79-51f1-4120-8a21-d45167e0bb06",
                     "path": "<Mouse>/leftButton",
-                    "interactions": "",
+                    "interactions": "Hold",
                     "processors": "",
                     "groups": "",
-                    "action": "UseProp",
+                    "action": "Dig",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1fae12af-a920-43d9-820c-d846f4799658",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "Press",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Place",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

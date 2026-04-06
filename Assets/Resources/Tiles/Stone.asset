@@ -17,3 +17,5 @@ MonoBehaviour:
   isDestructible: 1
   digList: 01000000
   digTime: 3
+  dropItem: {fileID: 11400000, guid: 785412c29f1d4c94399ed84d724341a9, type: 2}
+  dropCount: 1

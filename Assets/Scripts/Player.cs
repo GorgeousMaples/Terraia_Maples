@@ -21,6 +21,7 @@ public class Player : MonoBehaviour
     
     // 地面检测器
     [SerializeField] private Collider2D groundCollider;
+    
     // 是否着地
     private bool isGround => groundCollider.IsTouchingLayers(LayerMask.GetMask("Ground"));
     
@@ -55,7 +56,6 @@ public class Player : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
-        coll = GetComponent<Collider2D>();
         sr = GetComponent<SpriteRenderer>();
     }
 
@@ -126,5 +126,13 @@ public class Player : MonoBehaviour
             // 如果被什么托起，则重新计算下落
             isFalling = false;
         }
+    }
+    
+    // 拾取
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        var item = other.gameObject.GetComponent<DropItem>();
+        if (item is null) return;
+        UIManager.instance.inventoryBar.PickupItem(item);
     }
 }

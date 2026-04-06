@@ -1,0 +1,372 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
+using Random = UnityEngine.Random;
+
+public class GameManager : Singleton<GameManager>
+{
+    /* 基础世界生成 */
+    // 种子
+    [field: SerializeField] public int seed { get; private set; } = 20;
+    // 区块大小
+    [field: SerializeField] public Vector2Int chunkSize { get; private set; } = new(40, 30);
+    // 区块缩放
+    [field: SerializeField] public int chunkScale { get; private set; } = 16;
+    // 世界大小
+    public Vector2Int worldSize {get; private set;}
+    // 高度最小值
+    [field: SerializeField] public float heightMin { get; private set; } = 60;
+    // 高度最大值
+    [field: SerializeField] public float heightMax { get; private set; } = 50;
+    // 高度缩放
+    [field: SerializeField, Range(0, 0.1f)]
+    public float heightScale { get; private set; } = 0.01f;
+    
+    /* 洞穴生成 */
+    
+    // 洞穴阈值
+    [field: SerializeField, Range(0, 1)] public float caveThreshold { get; private set; } = 0.5f;
+    // 洞穴缩放
+    [field: SerializeField, Range(0, 0.1f)]
+    public float caveScale { get; private set; } = 0.01f;
+    // 某处是否是洞穴
+    public bool[,] cavePoints { get; private set; }
+    // 矿物生成
+    [field: SerializeField] public OreClass[] ores { get; private set; }
+    
+    /* 植物生成 */
+    // 树木阈值
+    [field: SerializeField, Range(0, 1)] public float treeThreshold { get; private set; }
+    // 树木频率
+    [field: SerializeField, Range(0, 1)] public float treeFrequency { get; private set; }
+    // 植被阈值
+    [field: SerializeField, Range(0, 1)] public float plantThreshold { get; private set; }
+    // 植被频率
+    [field: SerializeField, Range(0, 1)] public float plantFrequency { get; private set; }
+    
+    /*  世界生成 */
+    public TileClass[,,] tileData;
+    public Tilemap[]  tilemaps;
+    public TileAtlas tileAtlas;
+    
+    /* 玩家生成 */
+    // 玩家预制体
+    [SerializeField] private Player playerPrefab;
+    // 玩家实体
+    public Player player { get; private set; }
+    // 玩家输入
+    [HideInInspector] public PlayerInput input;
+    // 动作键盘映射
+    private PlayerInput.GamePlayActions actions => input.GamePlay;
+    
+    /* 挖掘相关 */
+    // 正在挖掘
+    private bool isDigging = false;
+    // 最大挖掘距离
+    private float maxDigDistance = 5f;
+    // 挖掘计时器
+    public Clock digClock = new(1);
+    // 被锁定的坐标
+    private Vector3Int lockedPos;
+    // 树字典
+    private List<(int, int)>[,] treeDict;
+    
+    /* 物品相关 */
+    // 物品字典
+    public Dictionary<ItemType, InventoryItem> itemDict;
+    // 当前选择的物品
+    private ItemType selectedItem => UIManager.instance.inventoryBar.selectedItem;
+    
+    protected override void OnAwake()
+    {
+        // 导入物品
+        itemDict = Resources.LoadAll<InventoryItem>("Items")
+            .ToDictionary(i => i.type, i => i);
+    }
+
+    private void Start()
+    {
+        if (seed == 0) seed = Random.Range(-1000, 1000); // 如果种子为 0， 则随机生成一个种子
+        Random.InitState(seed); // 根据种子设定随机器
+        worldSize = chunkSize *  chunkScale;
+        cavePoints = new bool[worldSize.x, worldSize.y];
+        tileData = new TileClass[4, worldSize.x, worldSize.y];
+        treeDict = new List<(int, int)>[worldSize.x, worldSize.y];
+        input = new PlayerInput();
+        input.Enable();
+        InitCaves(); // 初始化洞穴
+        InitMap(); // 初始化地图
+        InitPlayer(); // 初始化玩家
+    }
+
+    private void Update()
+    {
+        DigBlock();
+    }
+    
+    // 初始化玩家
+    private void InitPlayer()
+    {
+        var x = worldSize.x / 2;
+        var y = GetHeight(x) + 1;
+        player = Instantiate(playerPrefab, new Vector3(x, y, 0), Quaternion.identity);
+    }
+    
+        
+    // 放置瓦片
+    private void PlaceTile(TileClass tileClass, int x, int y)
+    {
+        if (x < 0 || x >= worldSize.x || y < 0 || y >= worldSize.y) return;
+        var layer = tileClass.GetLayer();
+        // 在对应图层的指定位置放入指定瓦片
+        tilemaps[layer].SetTile(new Vector3Int(x, y, 0), tileClass.tile);
+        tileData[layer, x, y] = tileClass;
+    }
+    
+    // 破坏瓦片
+    private void RemoveTile(int layer, int x, int y)
+    {
+        if (tileData[layer, x, y] == null) return;
+        tilemaps[layer].SetTile(new Vector3Int(x, y, 0), null);
+        tileData[layer, x, y] = null;
+    }
+
+    // 初始化地图
+    private void InitMap()
+    {
+        // 生成地形
+        for (var x = 0; x < worldSize.x; x++)
+        {
+            var height = GetHeight(x);
+            for (var y = 0; y < height; y++)
+            {
+                TileClass tileToPlace;
+                if (y > height - Random.Range(3, 5)) 
+                    tileToPlace = tileAtlas.surfaceBlock1;
+                else if (y > height - Random.Range(30, 40)) 
+                    tileToPlace = tileAtlas.surfaceBlock2;
+                else 
+                    tileToPlace = tileAtlas.stoneBlock;
+                
+                // 生成矿物
+                foreach (var ore in ores)
+                {
+                    var p = Mathf.PerlinNoise((x + ore.offset) * ore.frequence, (y + ore.offset) * ore.frequence);
+                    if (p < ore.radius)
+                    {
+                        tileToPlace = ore;
+                        break;
+                    }
+                }
+                
+                // 如果不是洞穴，则放置方块
+                if (!cavePoints[x, y] || y <= 2) PlaceTile(tileToPlace, x, y);
+                
+                // 生成墙壁
+                if (y != height - 1)
+                {
+                    if (y > height - Random.Range(30, 40)) 
+                        PlaceTile(tileAtlas.surfaceWall, x, y); // 生成表层墙
+                    else
+                        PlaceTile(tileAtlas.stoneWall, x, y); // 生成深层墙
+                }
+            }
+        }
+        // 生成植物
+        for (var x = 0; x < worldSize.x; x++)
+        {
+            var height = GetHeight(x);
+            const int ground = (int)Layers.Ground;
+            const int addons = (int)Layers.Addons;
+            for (var y = 0; y < height; y++)
+            {
+                if (y == height - 1 && tileData[ground, x, y] == tileAtlas.surfaceBlock1)
+                {
+                    // 生成植被
+                    var p = Mathf.PerlinNoise((x + seed) * plantFrequency, (y + seed) * plantFrequency);
+                    if (p > plantThreshold)
+                    {
+                        PlaceTile(tileAtlas.plant, x, y + 1);
+                        break;
+                    }
+                    // 生成树
+                    p = Mathf.PerlinNoise((x + seed) * treeFrequency, (y + seed) * treeFrequency);
+                    if (p > treeThreshold)
+                    {
+                        // 树和树之间不能贴着生长
+                        if (x > 0 && tileData[addons, x - 1, GetHeight(x - 1)] != tileAtlas.tree && x < worldSize.x - 1
+                            && tileData[addons, x + 1, GetHeight(x + 1)] != tileAtlas.tree)
+                        {
+                            SpawnTree(x, y + 1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // 初始化洞穴
+    private void InitCaves()
+    {
+        for (var x = 0; x < worldSize.x; x++)
+        {
+            var height = GetHeight(x);
+            for (var y = 0; y < height; y++)
+            {
+                var p = (float)y / height;
+                var v = Mathf.PerlinNoise((x + seed) * caveScale, (y + seed) * caveScale);
+                v /= 0.5f + p; // 高度越低，越有可能生成洞穴
+                cavePoints[x, y] = v > caveThreshold;
+            }
+        }
+    }
+    
+    // 放置树瓦片
+    private void PlaceTreeTile(int x, int y, List<(int, int)> list)
+    {
+        PlaceTile(tileAtlas.tree, x, y);
+        list.Add((x, y));
+        treeDict[x, y] = list;
+    }
+    
+    // 生成树
+    private void SpawnTree(int x, int y)
+    {
+        if (x < 0 || x >= worldSize.x || y < 0 || y >= worldSize.y) return;
+        var h = Random.Range(8, 15); // 树的高度
+        var maxBranches = Random.Range(3, 10); // 最大树枝数
+        var branchCount = 0; // 树枝计数
+        const int ground = (int)Layers.Ground;
+        const int addons = (int)Layers.Addons;
+        // 树列表
+        List<(int, int)> list = new();
+
+        for (var ny = y; ny < y + h; ny++)
+        {
+            PlaceTreeTile(x, ny, list);
+            // 判断能否生成树根
+            if (ny == y)
+            {
+                if (Random.Range(0, 100) < 30)
+                {
+                    if (x > 0 && tileData[ground, x - 1, ny - 1] != null && tileData[ground, x - 1, ny] == null)
+                        PlaceTreeTile(x - 1, ny, list);
+                }
+                if (Random.Range(0, 100) < 30)
+                {
+                    if (x < worldSize.x && tileData[ground, x + 1, ny - 1] != null && tileData[ground, x + 1, ny] == null)
+                        PlaceTreeTile(x + 1, ny, list);
+                }
+            }
+            // 判断能否生成树枝
+            else if (ny >= y + 2 && ny <= y + h - 3)
+            {
+                if (branchCount < maxBranches && Random.Range(0, 100) < 40)
+                {
+                    if (x > 0 && tileData[ground, x - 1, ny] == null &&
+                        tileData[addons, x - 1, ny - 1] != tileAtlas.tree)
+                    {
+                        PlaceTreeTile(x - 1, ny, list);
+                        branchCount++;
+                    }
+                }
+                if (branchCount < maxBranches && Random.Range(0, 100) < 40)
+                {
+                    if (x < worldSize.x && tileData[ground, x + 1, ny] == null &&
+                        tileData[addons, x + 1, ny - 1] != tileAtlas.tree)
+                    {
+                        PlaceTreeTile(x + 1, ny, list);
+                        branchCount++;
+                    }
+                }
+            }
+        }
+    }
+    
+    // 根据柏林噪声生成地形高度
+    private int GetHeight(int x) => 
+        (int) (heightMin + heightMax * Mathf.PerlinNoise((x + seed) * heightScale, seed * heightScale));
+    
+    // 获取鼠标所指处瓦片坐标
+    private Vector3Int GetTilePosUnderMouse()
+    {
+        var mousePos = Input.mousePosition;
+        var worldPos = Camera.main.ScreenToWorldPoint(mousePos);
+        var cellPos = tilemaps[0].WorldToCell(worldPos);
+        var x = cellPos.x;
+        var y = cellPos.y;
+        var layer = tileData[0, x, y] ? 0 : 2;
+        return new Vector3Int(x, y, layer);
+    }
+    
+    // 检测距离是否在玩家附近
+    private bool IsWithinDistance()
+    {
+        var mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        // tileWorldPos += new Vector3(0.5f, 0.5f, 0);  // 中心点
+        mousePos.z = 0;
+        var distance = Vector3.Distance(player.transform.position, mousePos);
+        return distance <= maxDigDistance;
+    }
+    
+    // 挖掘方块
+    private void DigBlock()
+    {
+        if (!isDigging)
+        {
+            // 按下鼠标，开始挖掘
+            if (actions.UseProp.IsPressed() && IsWithinDistance())
+            {
+                var pos = GetTilePosUnderMouse();
+                var tile = tileData[pos.z, pos.x, pos.y];
+                if (tile != null && tile.isDestructible && tile.CanBeDug(selectedItem))
+                {
+                    lockedPos = pos;
+                    digClock.SetCoolDownTime(tile.digTime);
+                    digClock.Reset();
+                    isDigging = true;
+                }
+            }
+        }
+        else
+        {
+            // 如果鼠标松开了，或者鼠标移开，则停止挖掘
+            if (actions.UseProp.WasReleasedThisFrame() || lockedPos != GetTilePosUnderMouse() || !IsWithinDistance())
+            {
+                isDigging = false;
+                digClock.Reset();
+            }
+            else
+            {
+                // 计时
+                digClock.Tick();
+                // 判断是否挖掘完
+                if (digClock.IsReady())
+                {
+                    var list = treeDict[lockedPos.x, lockedPos.y];
+                    // 是否是树
+                    if (list != null)
+                    {
+                        var layer = tileAtlas.tree.GetLayer();
+                        foreach (var (i, j) in list)
+                        {
+                            RemoveTile(layer, i, j);
+                        }
+                        // 将其从字典中移除
+                        treeDict[lockedPos.x, lockedPos.y] = null;
+                    }
+                    else
+                    {
+                        RemoveTile(lockedPos.z, lockedPos.x, lockedPos.y);
+                    }
+                    isDigging = false;
+                    digClock.Reset();
+                }
+            }
+        }
+    }
+}

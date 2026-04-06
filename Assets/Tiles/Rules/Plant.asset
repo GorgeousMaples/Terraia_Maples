@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d1514134bc4fbd41bb739b1b9a49231, type: 3}
+  m_Name: Plant
+  m_EditorClassIdentifier: 
+  m_DefaultSprite: {fileID: 8975261318840825184, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+  m_DefaultGameObject: {fileID: 0}
+  m_DefaultColliderType: 1
+  m_TilingRules:
+  - m_Id: 0
+    m_Sprites:
+    - {fileID: 8975261318840825184, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: 6227134669080466929, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -3051226842874225527, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: 6573731479739252527, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -5748917045119595791, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: 7515736515069923425, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: 3311931840767539116, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -556076591611665180, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -5544179724874173103, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -7538274179700619885, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: -8833596326158434214, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    - {fileID: 7590200327421664853, guid: ae8495eca7ee5c048a9e9b118e365d62, type: 3}
+    m_GameObject: {fileID: 0}
+    m_MinAnimationSpeed: 1
+    m_MaxAnimationSpeed: 1
+    m_PerlinScale: 0.5
+    m_Output: 1
+    m_ColliderType: 1
+    m_RandomTransform: 0
+    m_Neighbors: 
+    m_NeighborPositions:
+    - {x: -1, y: 1, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 1, y: 1, z: 0}
+    - {x: -1, y: 0, z: 0}
+    - {x: 1, y: 0, z: 0}
+    - {x: -1, y: -1, z: 0}
+    - {x: 0, y: -1, z: 0}
+    - {x: 1, y: -1, z: 0}
+    m_RuleTransform: 0

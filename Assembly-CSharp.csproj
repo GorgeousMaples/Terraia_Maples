@@ -47,22 +47,27 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Manager\DropItemManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\InventoryPanel.cs" />
     <Compile Include="Assets\Scripts\Manager\InventoryManager.cs" />
     <Compile Include="Assets\Scripts\Tile\CustomTile.cs" />
     <Compile Include="Assets\Scripts\Manager\CameraManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\Inventory\InventoryFrame.cs" />
     <Compile Include="Assets\Scripts\Tile\TileAtlas.cs" />
     <Compile Include="Assets\Scripts\Tile\TileClass.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\InventoryItem.cs" />
     <Compile Include="Assets\Scripts\Tile\OreClass.cs" />
+    <Compile Include="Assets\Scripts\Util\Enums.cs" />
     <Compile Include="Assets\Scripts\Manager\GameManager.cs" />
     <Compile Include="Assets\Scripts\Panel\GamePanel.cs" />
+    <Compile Include="Assets\Scripts\Panel\Inventory\CraftFrame.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\InventoryBar.cs" />
     <Compile Include="Assets\Scripts\PlayerInput.cs" />
     <Compile Include="Assets\Scripts\Manager\UIManager.cs" />
-    <Compile Include="Assets\Scripts\Panel\Game\InventoryBlock.cs" />
     <Compile Include="Assets\Scripts\Util\Pool.cs" />
+    <Compile Include="Assets\Scripts\Panel\Inventory\InventoryBlock.cs" />
     <Compile Include="Assets\Scripts\Util\Clock.cs" />
     <Compile Include="Assets\Scripts\Player.cs" />
+    <Compile Include="Assets\Scripts\Panel\Inventory\CraftRule.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\DropItem.cs" />
     <Compile Include="Assets\Scripts\Util\Singleton.cs" />
     <Compile Include="Assets\Scripts\Panel\AbstactPanel.cs" />

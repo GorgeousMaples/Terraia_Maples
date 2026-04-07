@@ -23,15 +23,3 @@ public class InventoryItem : ScriptableObject
         return funcList.Contains(func);
     }
 }
-
-// 功能类型
-public enum FuncType
-{
-    剑, 镐, 斧, 方块, 药水, 食物
-}
-
-// 道具类型
-public enum ItemType
-{
-    铁剑, 铁镐, 铁斧, 泥土, 石头, 铁矿, 铁锭, 木材, 史莱姆粘液
-}

@@ -1,0 +1,23 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class InventoryPanel : AbstactPanel
+{
+    // 背包栏
+    public InventoryFrame inventoryFrame;
+    // 合成栏
+    public CraftFrame craftFrame;
+
+    protected override void OnAwake() { }
+    
+    public override void OnChange()
+    {
+        // 暂停游戏时间
+        // Time.timeScale = 0f;
+        // 刷新可合成表
+        craftFrame.Refresh();
+    }
+    
+}

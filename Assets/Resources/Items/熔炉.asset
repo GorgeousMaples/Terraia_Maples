@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 635687c2c77042ed88e5c8403e14736c, type: 3}
+  m_Name: "\u7194\u7089"
+  m_EditorClassIdentifier: 
+  type: 10
+  icon: {fileID: 21300000, guid: 92ed0e1c9be5bd94d814853f612ced28, type: 3}
+  placeTile: {fileID: 11400000, guid: 7a3d1763bfb23394e86737e5e1eb70dc, type: 2}
+  funcList: 03000000

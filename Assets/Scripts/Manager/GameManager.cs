@@ -59,9 +59,9 @@ public class GameManager : Singleton<GameManager>
     // 玩家实体
     public Player player { get; private set; }
     // 玩家输入
-    [HideInInspector] public PlayerInput input;
+    private PlayerInput input;
     // 动作键盘映射
-    private PlayerInput.GamePlayActions actions => input.GamePlay;
+    public PlayerInput.GamePlayActions actions => input.GamePlay;
     
     /* 挖掘相关 */
     // 正在挖掘

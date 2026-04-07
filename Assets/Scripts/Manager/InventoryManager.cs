@@ -46,10 +46,13 @@ public class InventoryManager : Singleton<InventoryManager>
 
     private void Start()
     {
-        SetItem(0, ItemType.铁剑, 1);
+        SetItem(0, ItemType.铁剑, 0);
         SetItem(1, ItemType.铁斧, 1);
         SetItem(2, ItemType.铁镐, 1);
         SetItem(3, ItemType.泥土, 20);
+        SetItem(4, ItemType.石头, 20);
+        SetItem(5, ItemType.史莱姆凝胶, 10);
+        SetItem(6, ItemType.木材, 30);
     }
 
     // 设置物品
@@ -58,7 +61,7 @@ public class InventoryManager : Singleton<InventoryManager>
         // 数据验证
         if (index < 0 || index >= blocks.Length) return;
         count = count < 0 ? 0 : count;
-        if (blocks[index] == null && item is not null)
+        if (blocks[index] == null && item is not null && count != 0)
         {
             blocks[index] = new Block(index, item, count);
             blockDict[item.type] = blocks[index];
@@ -97,14 +100,13 @@ public class InventoryManager : Singleton<InventoryManager>
         AddItemCount(selectedIndex, num);
     }
     
-    // 拾取物品
-    public bool PickupItem(DropItem dropItem)
+    // 根据物品类型添加数量
+    public void AddItemCount(ItemType type, int num)
     {
-        var itemType = dropItem.item.type;
         // 尝试在背包中找原有的
-        if (blockDict.TryGetValue(itemType, out var pair))
+        if (blockDict.TryGetValue(type, out var block))
         {
-            AddItemCount(pair.index, dropItem.count);
+            AddItemCount(block.index, num);
         }
         else
         {
@@ -116,10 +118,20 @@ public class InventoryManager : Singleton<InventoryManager>
                 nullIndex = i;
                 break;
             }
-            if (nullIndex == -1) return false;
-            SetItem(nullIndex, dropItem.item, dropItem.count);
+            if (nullIndex == -1);
+            SetItem(nullIndex, type, num);
         }
+    }
+    
+    // 拾取物品
+    public void PickupItem(DropItem dropItem)
+    {
+        AddItemCount(dropItem.item.type, dropItem.count);
         DropItemManager.instance.ReturnItem(dropItem);
-        return true;
+    }
+
+    public bool HasMaterial(ItemType type, int num)
+    {
+        return blockDict.TryGetValue(type, out var block) && block.count >= num;
     }
 }

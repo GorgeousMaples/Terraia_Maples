@@ -37,7 +37,7 @@ public class InventoryBar : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.Alpha0 + (i + 1) % 10))
             {
-                SelectItem(i);
+                SelectItem(blocks[i]);
             }
         }
     }
@@ -45,7 +45,7 @@ public class InventoryBar : MonoBehaviour
     private void Init()
     {
         // 初始化
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < blocks.Length; i++)
         {
             blocks[i] = Instantiate(inventoryBlockPrefab, transform);
             blocks[i].SetIndex(i);
@@ -53,12 +53,12 @@ public class InventoryBar : MonoBehaviour
         }
     }
 
-    private void SelectItem(int index)
+    private void SelectItem(InventoryBlock block)
     {
         if (selectedIndex >= 0 && selectedIndex < blocks.Length)
             blocks[selectedIndex].borderImage.sprite = normalSprite;
-        selectedIndex = index;
-        blocks[index].borderImage.sprite = selectedSprite;
+        selectedIndex = block.index;
+        block.borderImage.sprite = selectedSprite;
     }
     
     // 更改物品时的委托传播

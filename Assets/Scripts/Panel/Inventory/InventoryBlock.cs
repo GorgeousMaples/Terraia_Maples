@@ -17,7 +17,7 @@ public class InventoryBlock : MonoBehaviour
     // 按钮
     private Button button;
     // 下标
-    private int index;
+    public int index {get; private set;}
     // 堆叠数
     public int stackCount { get; private set; } = 0;
     // 物品类型
@@ -25,11 +25,15 @@ public class InventoryBlock : MonoBehaviour
     // 类型
     public ItemType itemType => item.type;
 
-    public void Init(Action<int> action)
+    private void Awake()
     {
         button = GetComponent<Button>();
-        button.onClick.AddListener(() => action(index));
-        SetItem(null);
+    }
+
+    public void Init(Action<InventoryBlock> action, InventoryItem item = null)
+    {
+        button.onClick.AddListener(() => action(this));
+        SetItem(item);
     }
 
     public void SetItem(InventoryItem item)
@@ -56,7 +60,17 @@ public class InventoryBlock : MonoBehaviour
 
     public void SetStackCount(int i)
     {
-        stackCount = i;
-        stackText.text = i > 1 ? i.ToString() : "";
+        if (i <= 0)
+        {
+            item = null;
+            itemImage.enabled = false;
+            stackCount = 0;
+            stackText.text = "";
+        }
+        else
+        {
+            stackCount = i;
+            stackText.text = i > 1 ? i.ToString() : "";
+        }
     }
 }

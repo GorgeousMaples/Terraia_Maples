@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: "\u77F3\u5934"
   m_EditorClassIdentifier: 
   type: 4
-  icon: {fileID: -2730080479044602587, guid: cbdcb797382ca174ca13399523eb558d, type: 3}
+  icon: {fileID: 21300000, guid: cbdcb797382ca174ca13399523eb558d, type: 3}
   placeTile: {fileID: 11400000, guid: 3ff1c694f10c3d140a63e23252cc6f7c, type: 2}
   funcList: 03000000

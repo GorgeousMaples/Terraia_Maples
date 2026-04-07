@@ -14,6 +14,8 @@ public class GamePanel : AbstactPanel
     
     // 玩家实例
     private Player player => GameManager.instance.player;
+
+    protected override void OnAwake() { }
     
     public override void OnChange()
     {

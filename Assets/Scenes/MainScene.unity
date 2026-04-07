@@ -1017,6 +1017,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 862d1912cc9abcf41bc579d167204c93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  canvas: {fileID: 577104688}
   gamePanel: {fileID: 1964702590}
   inventoryPanel: {fileID: 865128463}
 --- !u!1 &519420028

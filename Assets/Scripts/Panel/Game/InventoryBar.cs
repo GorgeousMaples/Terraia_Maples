@@ -27,7 +27,7 @@ public class InventoryBar : MonoBehaviour
     {
         Init();
         // 添加委托
-        InventoryManager.instance.onItemChange += OnItemChange;
+        InventoryManager.instance.OnItemChange += OnItemChange;
     }
 
     private void Update()
@@ -59,6 +59,11 @@ public class InventoryBar : MonoBehaviour
             blocks[selectedIndex].borderImage.sprite = normalSprite;
         selectedIndex = block.index;
         block.borderImage.sprite = selectedSprite;
+    }
+
+    public void SelectItem(int index)
+    {
+        SelectItem(blocks[index]);
     }
     
     // 更改物品时的委托传播

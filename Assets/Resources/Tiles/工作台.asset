@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "\u5DE5\u4F5C\u53F0"
   m_EditorClassIdentifier: 
   tile: {fileID: 11400000, guid: 318e5b4bdd854084caab189dc3cd22b7, type: 2}
-  layer: 2
+  layer: 0
   isDestructible: 1
   digList: 0100000002000000
   digTime: 1

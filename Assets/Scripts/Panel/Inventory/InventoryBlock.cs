@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class InventoryBlock : MonoBehaviour
+public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     // 边框
     public Image borderImage;
@@ -17,13 +18,19 @@ public class InventoryBlock : MonoBehaviour
     // 按钮
     private Button button;
     // 下标
-    public int index {get; private set;}
+    public int index { get; private set; }
     // 堆叠数
     public int stackCount { get; private set; } = 0;
     // 物品类型
     public InventoryItem item { get; private set; }
     // 类型
     public ItemType itemType => item.type;
+    
+    /* 拖拽相关 */
+    // 初始坐标
+    private Vector3 originalPosition;
+    // 是否允许拖拽
+    [HideInInspector] public bool allowDrag = true;
 
     private void Awake()
     {
@@ -72,5 +79,69 @@ public class InventoryBlock : MonoBehaviour
             stackCount = i;
             stackText.text = i > 1 ? i.ToString() : "";
         }
+    }
+    
+    /* 物品拖拽相关 */
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        if (!allowDrag) return;
+        originalPosition = itemImage.rectTransform.localPosition;
+    }
+    
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!allowDrag) return;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            itemImage.rectTransform.parent as RectTransform, 
+            eventData.position, 
+            UIManager.instance.canvas.worldCamera, 
+            out var localPoint
+        );
+        
+        itemImage.rectTransform.localPosition = localPoint;
+    }
+
+    
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!allowDrag) return;
+        var targetBlock = GetInventoryBlockUnderMouse(eventData.position);
+        if (targetBlock is not null)
+        {
+            var i = targetBlock.index;
+            InventoryManager.instance.SwapItem(index, targetBlock.index);
+            UIManager.instance.gamePanel.inventoryBar.SelectItem(i);
+        }
+        // 还原图标位置
+        itemImage.rectTransform.localPosition = originalPosition;
+    }
+    
+    // 获取鼠标位置下的 InventoryBlock
+    private InventoryBlock GetInventoryBlockUnderMouse(Vector2 screenPosition)
+    {
+        // 创建射线检测
+        var pointerData = new PointerEventData(EventSystem.current)
+        {
+            position = screenPosition
+        };
+        
+        // 收集所有射线检测结果
+        var results = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointerData, results);
+        
+        // 遍历结果，找到第一个 InventoryBlock
+        foreach (var result in results)
+        {
+            // 跳过自己
+            if (result.gameObject == gameObject) continue;
+            // 检查父级
+            var block = result.gameObject.GetComponentInParent<InventoryBlock>();
+            if (block != null && block.gameObject != gameObject)
+            {
+                return block;
+            }
+        }
+        
+        return null;
     }
 }

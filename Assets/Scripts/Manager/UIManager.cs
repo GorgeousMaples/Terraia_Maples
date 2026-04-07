@@ -10,6 +10,8 @@ public class UIManager : Singleton<UIManager>
 {
     // 玩家实例
     private Player player => GameManager.instance.player;
+    // 画布示例
+    public Canvas canvas;
     // 键盘控制
     private PlayerInput.GamePlayActions actions => GameManager.instance.actions;
     

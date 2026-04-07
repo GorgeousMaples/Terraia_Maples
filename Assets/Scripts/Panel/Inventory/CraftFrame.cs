@@ -47,6 +47,7 @@ public class CraftFrame : MonoBehaviour
             var block = Instantiate(inventoryBlockPrefab, transform);
             block.Init(OnClick, rule.targetItem);
             block.name = rule.targetItem.name;
+            block.allowDrag = false; // 不允许拖拽
             blocks[i] = block;
         }
     }

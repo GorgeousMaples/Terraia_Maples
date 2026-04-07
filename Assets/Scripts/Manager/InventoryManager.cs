@@ -9,9 +9,9 @@ public class InventoryManager : Singleton<InventoryManager>
     // 物品数组
     private Block[] blocks = new Block[40];
     // 声明委托
-    public delegate void OnItemChange(int index, InventoryItem item, int count);
+    public delegate void ChangeItem(int index, InventoryItem item, int count);
     // 声明事件
-    public event OnItemChange onItemChange;
+    public event ChangeItem OnItemChange;
     // 物品字典
     public Dictionary<ItemType, InventoryItem> itemDict;
     // 背包字典（根据类型快速找到物品在背包中的位置）
@@ -78,7 +78,7 @@ public class InventoryManager : Singleton<InventoryManager>
             blocks[index].count = count;
         }
         // 执行事件
-        onItemChange?.Invoke(index, item, count);
+        OnItemChange?.Invoke(index, item, count);
     }
 
     // 根据枚举设置物品
@@ -128,6 +128,30 @@ public class InventoryManager : Singleton<InventoryManager>
     {
         AddItemCount(dropItem.item.type, dropItem.count);
         DropItemManager.instance.ReturnItem(dropItem);
+    }
+    
+    // 交换物品
+    public void SwapItem(int index1, int index2)
+    {
+        if (index1 == index2) return;
+        // 一般来说，这里的 index1 的物品不为空，而 index2 的物品有可能为空
+        if (blocks[index2] == null)
+        {
+            SetItem(index2, blocks[index1].item, blocks[index1].count);
+            SetItem(index1, null, 0);
+            // 更新字典
+            blockDict[blocks[index2].item.type] = blocks[index2];
+        }
+        else
+        {
+            var item1 = blocks[index1].item;
+            var count1 = blocks[index1].count;
+            SetItem(index1, blocks[index2].item, blocks[index2].count);
+            SetItem(index2, item1, count1);
+            // 更新字典
+            blockDict[blocks[index1].item.type] = blocks[index1];
+            blockDict[blocks[index2].item.type] = blocks[index2];
+        }
     }
 
     public bool HasMaterial(ItemType type, int num)

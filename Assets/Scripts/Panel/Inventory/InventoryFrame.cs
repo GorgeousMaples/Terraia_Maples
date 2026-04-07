@@ -13,7 +13,7 @@ public class InventoryFrame : MonoBehaviour
     {
         Init();
         // 添加委托
-        InventoryManager.instance.onItemChange += OnItemChange;
+        InventoryManager.instance.OnItemChange += OnItemChange;
     }
 
     private void Init()

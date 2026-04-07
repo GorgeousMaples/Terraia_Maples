@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -37,7 +38,7 @@ public class InventoryBlock : MonoBehaviour
         {
             this.item = null;
             itemImage.enabled = false;
-            SetStack(0);
+            SetStackCount(0);
         }
         else
         {
@@ -53,15 +54,9 @@ public class InventoryBlock : MonoBehaviour
         indexText.text = (i + 1).ToString();
     }
 
-    public void SetStack(int i)
+    public void SetStackCount(int i)
     {
         stackCount = i;
         stackText.text = i > 1 ? i.ToString() : "";
-    }
-
-    public void AddStack(int i)
-    {
-        if (stackCount + i > 0) SetStack(stackCount + i);
-        else SetItem(null);
     }
 }

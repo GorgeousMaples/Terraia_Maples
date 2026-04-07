@@ -133,6 +133,6 @@ public class Player : MonoBehaviour
     {
         var item = other.gameObject.GetComponent<DropItem>();
         if (item is null) return;
-        UIManager.instance.inventoryBar.PickupItem(item);
+        InventoryManager.instance.PickupItem(item);
     }
 }

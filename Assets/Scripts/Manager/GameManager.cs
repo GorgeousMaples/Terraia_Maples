@@ -76,10 +76,8 @@ public class GameManager : Singleton<GameManager>
     private List<(int, int)>[,] treeDict;
     
     /* 物品相关 */
-    // 物品字典
-    public Dictionary<ItemType, InventoryItem> itemDict;
     // 当前选择的物品
-    private InventoryItem selectedItem => UIManager.instance.inventoryBar.selectedItem;
+    private InventoryItem selectedItem => UIManager.instance.gamePanel.inventoryBar.selectedItem;
     // 方位
     private (int, int)[] dirs = { (-1, 0), (1, 0), (0, -1), (0, 1) };
     // 掉落物管理器
@@ -87,9 +85,6 @@ public class GameManager : Singleton<GameManager>
     
     protected override void OnAwake()
     {
-        // 导入物品
-        itemDict = Resources.LoadAll<InventoryItem>("Items")
-            .ToDictionary(i => i.type, i => i);
     }
 
     private void Start()
@@ -410,6 +405,6 @@ public class GameManager : Singleton<GameManager>
         // 放置方块
         PlaceTile(selectedItem.placeTile, pos.x, pos.y);
         // 减少物品
-        UIManager.instance.inventoryBar.AddCurStack(-1);
+        InventoryManager.instance.AddSelectedItemCount(-1);
     }
 }

@@ -11,21 +11,31 @@ public class UIManager : Singleton<UIManager>
     // 玩家实例
     private Player player => GameManager.instance.player;
     
-    // 血条
-    public Slider hpBar;
-    // 挖掘进度条
-    public Slider digBar;
-    // 物品栏
-    public InventoryBar inventoryBar;
+    // 游戏面板
+    public GamePanel gamePanel;
+    
+    // 面板字典
+    private Dictionary<PanelType, AbstactPanel> panelDict = new();
+    // 当前面板
+    private AbstactPanel currentPanel;
 
     protected override void OnAwake()
     {
-        
+        panelDict.Add(gamePanel.type, gamePanel);
+        ChangePanel(PanelType.Game);
     }
 
-    private void Update()
+    // 切换面板
+    public void ChangePanel(PanelType panelType)
     {
-        hpBar.value = player.health / player.maxHealth;
-        digBar.value = GameManager.instance.digClock.t;
+        if (currentPanel is not null)
+        {
+            if (currentPanel.type == panelType) return;
+            currentPanel.gameObject.SetActive(false);
+        }
+        var targetPanel = panelDict[panelType];
+        targetPanel.OnChange();
+        targetPanel.gameObject.SetActive(true);
+        currentPanel = targetPanel;
     }
 }

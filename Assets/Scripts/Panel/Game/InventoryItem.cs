@@ -15,15 +15,12 @@ public class InventoryItem : ScriptableObject
     public TileClass placeTile;
     // 功能集合
     public List<FuncType> funcList = new();
+    // 道具名
+    public string name => type.ToString();
     
     public bool HasFunc(FuncType func)
     {
         return funcList.Contains(func);
-    }
-
-    public string GetName()
-    {
-        return type.ToString();
     }
 }
 

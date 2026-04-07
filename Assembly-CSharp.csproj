@@ -47,22 +47,25 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Manager\DropItemManager.cs" />
-    <Compile Include="Assets\Scripts\Inventory\DropItem.cs" />
+    <Compile Include="Assets\Scripts\Manager\InventoryManager.cs" />
     <Compile Include="Assets\Scripts\Tile\CustomTile.cs" />
     <Compile Include="Assets\Scripts\Manager\CameraManager.cs" />
-    <Compile Include="Assets\Scripts\Inventory\InventoryBlock.cs" />
     <Compile Include="Assets\Scripts\Tile\TileAtlas.cs" />
     <Compile Include="Assets\Scripts\Tile\TileClass.cs" />
-    <Compile Include="Assets\Scripts\Inventory\InventoryItem.cs" />
+    <Compile Include="Assets\Scripts\Panel\Game\InventoryItem.cs" />
     <Compile Include="Assets\Scripts\Tile\OreClass.cs" />
-    <Compile Include="Assets\Scripts\Inventory\InventoryBar.cs" />
     <Compile Include="Assets\Scripts\Manager\GameManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\GamePanel.cs" />
+    <Compile Include="Assets\Scripts\Panel\Game\InventoryBar.cs" />
     <Compile Include="Assets\Scripts\PlayerInput.cs" />
     <Compile Include="Assets\Scripts\Manager\UIManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\Game\InventoryBlock.cs" />
     <Compile Include="Assets\Scripts\Util\Pool.cs" />
     <Compile Include="Assets\Scripts\Util\Clock.cs" />
     <Compile Include="Assets\Scripts\Player.cs" />
+    <Compile Include="Assets\Scripts\Panel\Game\DropItem.cs" />
     <Compile Include="Assets\Scripts\Util\Singleton.cs" />
+    <Compile Include="Assets\Scripts\Panel\AbstactPanel.cs" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader" />

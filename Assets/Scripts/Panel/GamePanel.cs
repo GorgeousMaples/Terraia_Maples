@@ -1,0 +1,29 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class GamePanel : AbstactPanel
+{
+    // 玩家血条
+    public Slider hpBar;
+    // 挖掘进度条
+    public Slider digBar;
+    // 物品栏
+    public InventoryBar inventoryBar;
+    
+    // 玩家实例
+    private Player player => GameManager.instance.player;
+    
+    public override void OnChange()
+    {
+        // 恢复游戏时间
+        Time.timeScale = 1f;
+    }
+    
+    private void Update()
+    {
+        hpBar.value = player.health / player.maxHealth;
+        digBar.value = GameManager.instance.digClock.t;
+    }
+}

@@ -46,7 +46,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
     private void Start()
     {
-        SetItem(0, ItemType.铁剑, 0);
+        SetItem(0, ItemType.铁剑, 1);
         SetItem(1, ItemType.铁斧, 1);
         SetItem(2, ItemType.铁镐, 1);
         SetItem(3, ItemType.泥土, 20);

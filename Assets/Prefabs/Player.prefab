@@ -193,6 +193,7 @@ MonoBehaviour:
   moveSpeed: 7
   jumpForce: 12
   groundCollider: {fileID: 5217705281603266440}
+  pickupCollider: {fileID: 8921777859658707931}
 --- !u!70 &8921777859658707931
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

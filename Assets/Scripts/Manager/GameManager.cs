@@ -301,9 +301,12 @@ public class GameManager : Singleton<GameManager>
         var cellPos = tilemaps[0].WorldToCell(worldPos);
         var x = cellPos.x;
         var y = cellPos.y;
-        var layer = tileData[0, x, y] ? 0 : 2;
+        var layer = tileData[0, x, y] is null ? 2 : 0;
         return new Vector3Int(x, y, layer);
     }
+    
+    // 获取瓦片的世界中心坐标
+    private Vector3 GetTileCenterPos(Vector3Int cellPos) => tilemaps[0].GetCellCenterWorld(cellPos);
     
     // 检测距离是否在玩家附近
     private bool IsWithinDistance()
@@ -336,9 +339,9 @@ public class GameManager : Singleton<GameManager>
         }
         else
         {
-            var pos = GetTilePosUnderMouse();
+            var cellPos = GetTilePosUnderMouse();
             // 如果鼠标松开了，或者鼠标移开，则停止挖掘
-            if (actions.Dig.WasReleasedThisFrame() || lockedPos != pos || !IsWithinDistance())
+            if (actions.Dig.WasReleasedThisFrame() || lockedPos != cellPos || !IsWithinDistance())
             {
                 isDigging = false;
                 digClock.Reset();
@@ -351,6 +354,7 @@ public class GameManager : Singleton<GameManager>
                 if (digClock.IsReady())
                 {
                     var list = treeDict[lockedPos.x, lockedPos.y];
+                    var pos = GetTileCenterPos(cellPos);
                     // 是否是树
                     if (list != null)
                     {

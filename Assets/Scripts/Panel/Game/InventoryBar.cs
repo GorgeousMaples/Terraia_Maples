@@ -11,10 +11,6 @@ public class InventoryBar : MonoBehaviour
     [SerializeField] private InventoryBlock inventoryBlockPrefab;
     // 格子数组
     private InventoryBlock[] blocks = new InventoryBlock[10];
-    // 被选择的图标
-    [SerializeField] private Sprite selectedSprite;
-    // 正常的图标
-    [SerializeField] private Sprite normalSprite;
     // 被选择的下标
     public int selectedIndex { get; private set; } = -1;
     // 当前类型
@@ -56,13 +52,16 @@ public class InventoryBar : MonoBehaviour
     private void SelectItem(InventoryBlock block)
     {
         if (selectedIndex >= 0 && selectedIndex < blocks.Length)
-            blocks[selectedIndex].borderImage.sprite = normalSprite;
+        {
+            blocks[selectedIndex].HighlightBorder(false);
+        }
         selectedIndex = block.index;
-        block.borderImage.sprite = selectedSprite;
+        block.HighlightBorder(true);
     }
 
     public void SelectItem(int index)
     {
+        if (index < 0 || index >= blocks.Length) return;
         SelectItem(blocks[index]);
     }
     
@@ -71,14 +70,6 @@ public class InventoryBar : MonoBehaviour
     {
         if (index < 0 || index >= blocks.Length) return;
         blocks[index].SetItem(item);
-        blocks[index].SetStackCount(count);
-    }
-
-    
-    // 分界线
-    private void SetItem(int index, ItemType item, int count)
-    {
-        blocks[index].SetItem(itemDict[item]);
         blocks[index].SetStackCount(count);
     }
 }

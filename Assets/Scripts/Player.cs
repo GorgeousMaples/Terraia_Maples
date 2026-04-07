@@ -21,6 +21,11 @@ public class Player : MonoBehaviour
     
     // 地面检测器
     [SerializeField] private Collider2D groundCollider;
+    // 物品拾取触发器
+    [SerializeField] private Collider2D pickupCollider;
+    
+    // 上一个拾取的物体
+    private DropItem lastPickup;
     
     // 是否着地
     private bool isGround => groundCollider.IsTouchingLayers(LayerMask.GetMask("Ground"));
@@ -132,7 +137,8 @@ public class Player : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         var item = other.gameObject.GetComponent<DropItem>();
-        if (item is null) return;
+        if (item is null || lastPickup == item) return;
+        lastPickup = item;
         InventoryManager.instance.PickupItem(item);
     }
 }

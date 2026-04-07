@@ -26,6 +26,11 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
     // 类型
     public ItemType itemType => item.type;
     
+    // 被选择的图标
+    [SerializeField] private Sprite selectedSprite;
+    // 正常的图标
+    [SerializeField] private Sprite normalSprite;
+    
     /* 拖拽相关 */
     // 初始坐标
     private Vector3 originalPosition;
@@ -79,6 +84,29 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
             stackCount = i;
             stackText.text = i > 1 ? i.ToString() : "";
         }
+    }
+    
+    // 是否高亮边框
+    public void HighlightBorder(bool isSelected)
+    {
+        if (isSelected)
+        {
+            borderImage.sprite = selectedSprite;
+            ChangeBorderAlpha(1f);
+        }
+        else
+        {
+            borderImage.sprite = normalSprite;
+            ChangeBorderAlpha(0.5f);
+        }
+    }
+    
+    // 修改边框的透明度
+    private void ChangeBorderAlpha(float alpha)
+    {
+        var color = borderImage.color;
+        color.a = alpha;
+        borderImage.color = color;
     }
     
     /* 物品拖拽相关 */

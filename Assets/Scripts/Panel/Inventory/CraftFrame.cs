@@ -7,10 +7,6 @@ public class CraftFrame : MonoBehaviour
 {
     // 预制体
     [SerializeField] private InventoryBlock inventoryBlockPrefab;
-    // 被选择的图标
-    [SerializeField] private Sprite selectedSprite;
-    // 正常的图标
-    [SerializeField] private Sprite normalSprite;
     
     // 合成表列表
     private List<CraftRule> rules;
@@ -72,14 +68,14 @@ public class CraftFrame : MonoBehaviour
         {
             if (selectedBlock is not null)
             {
-                selectedBlock.borderImage.sprite = normalSprite;
+                selectedBlock.HighlightBorder(false);
             }
             selectedBlock = block;
-            selectedBlock.borderImage.sprite = selectedSprite;
+            selectedBlock.HighlightBorder(true);
         }
         else
         {
-            selectedBlock.borderImage.sprite = normalSprite;
+            selectedBlock.HighlightBorder(false);
             selectedBlock = null;
             CraftItem(block.itemType);
         }

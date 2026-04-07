@@ -30,6 +30,6 @@ public class DropItem : MonoBehaviour
 
     public void AddForce()
     {
-        rb.AddForce(new Vector2(0, 5f), ForceMode2D.Impulse);
+        rb.AddForce(new Vector2(3f, 5f), ForceMode2D.Impulse);
     }
 }

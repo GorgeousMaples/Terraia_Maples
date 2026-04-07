@@ -15,7 +15,10 @@ public class InventoryPanel : AbstactPanel
     public override void OnChange()
     {
         // 暂停游戏时间
-        // Time.timeScale = 0f;
+        Time.timeScale = 0f;
+        
+        // 更新合成参数
+        craftFrame.UpdateCraft();
         // 刷新可合成表
         craftFrame.Refresh();
     }

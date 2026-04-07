@@ -407,4 +407,32 @@ public class GameManager : Singleton<GameManager>
         // 减少物品
         InventoryManager.instance.AddSelectedItemCount(-1);
     }
+    
+    // 判断玩家周围是否有合成台
+    public void UpdateCraft(out bool hasCraft, out bool hasFurnace, out bool hasAnvil)
+    {
+        // 设定初值
+        hasCraft = false;
+        hasFurnace = false;
+        hasAnvil = false;
+        // 获取玩家所在的瓦片坐标
+        // var playerPos = Camera.main.ScreenToWorldPoint(player.transform.position);
+        var pos = tilemaps[0].WorldToCell(player.transform.position);
+        const int layer = (int)Layers.Addons; 
+        const int range = 2;
+        // 判断玩家周围是否有对应工具方块
+        for (var x = pos.x - range; x <= pos.x + range; x++)
+        {
+            for (var y = pos.y - range; y <= pos.y + range; y++)
+            {
+                if (x < 0 || x >= worldSize.x || y < 0 || y >= worldSize.y) continue;
+                var tile = tileData[layer, x, y];
+                if (tile is null || tile.dropItem is null) continue;
+                var type = tile.dropItem.type;
+                if (type == ItemType.工作台) hasCraft = true;
+                if (type == ItemType.熔炉)  hasFurnace = true;
+                if (type == ItemType.铁砧) hasAnvil = true;
+            }
+        }
+    }
 }

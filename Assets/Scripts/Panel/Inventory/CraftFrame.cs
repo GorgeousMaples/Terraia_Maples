@@ -23,6 +23,13 @@ public class CraftFrame : MonoBehaviour
     // 当前被选择的合成表
     private InventoryBlock selectedBlock;
     
+    // 周围是否有合成台
+    private bool hasCraft;
+    // 周围是否有熔炉
+    private bool hasFurnace;
+    // 周围是否有铁砧
+    private bool hasAnvil;
+    
     private void Awake()
     {
         rules = Resources.LoadAll<CraftRule>("CraftRules").ToList();
@@ -51,9 +58,8 @@ public class CraftFrame : MonoBehaviour
         for (var i = 0; i < rules.Count; i++)
         {
             var rule = rules[i];
-            // 是否满足所有合成条件
-            var flag = rule.materials.All(material => 
-                InventoryManager.instance.HasMaterial(material.item.type, material.count));
+            // 是否满足合成条件
+            var flag = CanCraft(rule);
             blocks[i].gameObject.SetActive(flag);
         }
     }
@@ -78,6 +84,17 @@ public class CraftFrame : MonoBehaviour
         }
     }
     
+    // 是否可以合成
+    private bool CanCraft(CraftRule rule)
+    {
+        if (rule.craftType == CraftType.工作台 && !hasCraft) return false;
+        if (rule.craftType == CraftType.熔炉 && !hasFurnace) return false;
+        if (rule.craftType == CraftType.铁砧 && !hasAnvil) return false;
+        // 判断是否满足所有材料需求
+        return rule.materials.All(material => 
+            InventoryManager.instance.HasMaterial(material.item.type, material.count));
+    }
+    
     // 制作物品
     private void CraftItem(ItemType type)
     {
@@ -90,5 +107,12 @@ public class CraftFrame : MonoBehaviour
             InventoryManager.instance.AddItemCount(type, 1);
             Refresh();
         }
+    }
+    
+    // 更新周围情况
+    public void UpdateCraft()
+    {
+        // 更新参数
+        GameManager.instance.UpdateCraft(out hasCraft, out hasFurnace, out hasAnvil);
     }
 }

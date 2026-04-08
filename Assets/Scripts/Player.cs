@@ -8,21 +8,29 @@ public class Player : MonoBehaviour
     // 刚体
     private Rigidbody2D rb;
     // 碰撞
-    private Collider2D coll;
+    public Collider2D coll;
     // 动画控制器
     private Animator animator;
     // 贴图
     private SpriteRenderer sr;
     
+    // 身份
+    private RoleType role = RoleType.玩家;
+    
     // 移动速度
-    [SerializeField] private float moveSpeed = 5.0f;
+    [SerializeField] private float moveSpeed = 7f;
     // 跳跃力量
-    [SerializeField] private float jumpForce = 5.0f;
+    [SerializeField] private float jumpForce = 12f;
     
     // 地面检测器
     [SerializeField] private Collider2D groundCollider;
     // 物品拾取触发器
     [SerializeField] private Collider2D pickupCollider;
+    
+    // 武器
+    [SerializeField] private Weapon weapon;
+    // 动作键盘映射
+    public PlayerInput.GamePlayActions actions => GameManager.instance.actions;
     
     // 上一个拾取的物体
     private DropItem lastPickup;
@@ -33,7 +41,7 @@ public class Player : MonoBehaviour
     // 最大生命值
     public float maxHealth { get; private set; } = 100f;
     // 生命值
-    private float _health = 50f;
+    private float _health = 100f;
     public float health
     {
         get => _health;
@@ -45,6 +53,8 @@ public class Player : MonoBehaviour
     private bool isFighting = false;
     // 是否正在移动
     private bool isMoving => rb.velocity != Vector2.zero;
+    // 是否正在奔跑（只有水平速度）
+    private bool isRunning = false;
     // 回血计数器
     private Clock healClock = new(1, true);
     
@@ -55,7 +65,13 @@ public class Player : MonoBehaviour
     // 安全高度
     private float safeHeight = 5f;
     // 致死高度
-    private float fatalHeight = 15f; 
+    private float fatalHeight = 15f;
+    
+    /* 攻击相关 */
+    // 无敌时间计时器
+    private Clock invinClock = new(1, true);
+    // 受击后回血计时器
+    private Clock canHealClock = new(5, true);
 
     private void Awake()
     {
@@ -69,6 +85,9 @@ public class Player : MonoBehaviour
         Move();
         Heal();
         Fall();
+        Slash();
+        if (!invinClock.IsReady()) invinClock.Tick();
+        if (!canHealClock.IsReady()) canHealClock.Tick();
     }
 
     // 移动
@@ -76,8 +95,24 @@ public class Player : MonoBehaviour
     {
         // 移动
         var x = Input.GetAxisRaw("Horizontal");
-        sr.flipX = x > 0;
-        rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
+        // sr.flipX = x > 0;
+        if (x != 0)
+        {
+            if (!isRunning)
+            {
+                animator.SetBool("IsRun", true);
+                isRunning = true;
+            }
+            transform.localScale = new Vector3(x > 0 ? -1 : 1, 1, 1);
+            rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
+        }
+        else if (isRunning)
+        {
+            rb.velocity = new Vector2(0, rb.velocity.y);
+            animator.SetBool("IsRun", false);
+            isRunning = false;
+        }
+        
         
         // 跳跃
         if (Input.GetKeyDown(KeyCode.Space) && isGround)
@@ -89,7 +124,7 @@ public class Player : MonoBehaviour
     // 自动回血
     private void Heal()
     {
-        if (isFighting || health == maxHealth) return;
+        if (isFighting || health == maxHealth || !canHealClock.IsReady()) return;
         // 一秒一回血
         if (healClock.IsReady())
         {
@@ -133,6 +168,13 @@ public class Player : MonoBehaviour
         }
     }
     
+    // 使用武器
+    private void Slash()
+    {
+        if (!weapon.isActive || weapon.isSlashing || !actions.Slash.WasPressedThisFrame()) return;
+        weapon.Slash();
+    }
+    
     // 拾取
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -140,5 +182,41 @@ public class Player : MonoBehaviour
         if (item is null || lastPickup == item) return;
         lastPickup = item;
         InventoryManager.instance.PickupItem(item);
+    }
+    
+    // 被攻击检测
+    private void OnCollisionStay2D(Collision2D other)
+    {
+        if (other.otherCollider != coll) return;
+        if (!invinClock.IsReady()) return;
+        // 获取攻击者
+        var attacker = other.gameObject.GetComponent<IAttacker>();
+        if (attacker is null) return;
+        OnAttacked(attacker);
+    }
+    
+    // 装备武器
+    public void EquipWeapon(Sprite sprite)
+    {
+        if (sprite is null)
+        {
+            if (weapon.isActive) weapon.SetActive(false);
+        }
+        else
+        {
+            // weapon.SetSprite(sprite);
+            if (!weapon.isActive) weapon.SetActive(true);
+        }
+    }
+    
+    // 被攻击
+    private void OnAttacked(IAttacker attacker)
+    {
+        var damage = attacker.Attack(role, out var force);
+        health -= damage;
+        rb.AddForce(force, ForceMode2D.Impulse);
+        StartCoroutine(UIManager.FlashRoutine(sr));
+        invinClock.Reset();
+        canHealClock.Reset();
     }
 }

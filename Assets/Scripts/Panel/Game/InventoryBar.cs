@@ -18,6 +18,8 @@ public class InventoryBar : MonoBehaviour
         blocks[selectedIndex].item : null;
     // 道具字典
     private Dictionary<ItemType, InventoryItem> itemDict => InventoryManager.instance.itemDict;
+    // 玩家
+    private Player player => GameManager.instance.player;
 
     private void Awake()
     {
@@ -57,6 +59,16 @@ public class InventoryBar : MonoBehaviour
         }
         selectedIndex = block.index;
         block.HighlightBorder(true);
+        // 判断是否是工具需要设置图标
+        if (block.item.funcList.Contains(FuncType.剑))
+        {
+            var sprite = block.item.icon;
+            player.EquipWeapon(sprite);
+        }
+        else
+        {
+            player.EquipWeapon(null);
+        }
     }
 
     public void SelectItem(int index)

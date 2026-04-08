@@ -56,6 +56,7 @@ public class GameManager : Singleton<GameManager>
     /* 玩家生成 */
     // 玩家预制体
     [SerializeField] private Player playerPrefab;
+    [SerializeField] private Zombie zombiePrefab;
     // 玩家实体
     public Player player { get; private set; }
     // 玩家输入
@@ -114,6 +115,7 @@ public class GameManager : Singleton<GameManager>
         var x = worldSize.x / 2;
         var y = GetHeight(x) + 1;
         player = Instantiate(playerPrefab, new Vector3(x, y, 0), Quaternion.identity);
+        Instantiate(zombiePrefab, new Vector3(x - 6, y, 0), Quaternion.identity);
     }
     
         

@@ -22,3 +22,9 @@ public enum CraftType
 {
     徒手, 工作台, 熔炉, 铁砧
 }
+
+// 对象类型（生物对象）
+public enum RoleType
+{
+    玩家, 怪物
+}

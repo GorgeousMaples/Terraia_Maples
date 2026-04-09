@@ -18,7 +18,8 @@ public class Weapon : MonoBehaviour, IAttacker
     {
         gameObject.SetActive(active);
         isSlashing = false;
-        transform.rotation = Quaternion.Euler(0f, 0f, 30f);
+        var dir = player.transform.localScale.x > 0 ? 1 : -1;
+        transform.rotation = Quaternion.Euler(0f, 0f, dir * 30f);
     }
     // 玩家
     private Player player => GameManager.instance.player;
@@ -62,5 +63,14 @@ public class Weapon : MonoBehaviour, IAttacker
     {
         force = new Vector2(10f * dir, 7f);
         return damage;
+    }
+    
+    // 设置武器挥速度
+    public void SetAttackSpeed(float factor)
+    {
+        animator.speed *= factor;
+        // 偷懒平衡一下
+        if (factor > 1f) damage += 5;
+        else damage -= 5;
     }
 }

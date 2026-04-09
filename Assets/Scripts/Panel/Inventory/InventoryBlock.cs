@@ -18,7 +18,7 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
     // 按钮
     private Button button;
     // 下标
-    public int index { get; private set; }
+    public int index { get; set; }
     // 堆叠数
     public int stackCount { get; private set; } = 0;
     // 物品类型

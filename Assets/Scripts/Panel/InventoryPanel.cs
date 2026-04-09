@@ -9,6 +9,8 @@ public class InventoryPanel : AbstactPanel
     public InventoryFrame inventoryFrame;
     // 合成栏
     public CraftFrame craftFrame;
+    // 饰品栏
+    public AccessoryBar accessoryBar;
 
     protected override void OnAwake() { }
     

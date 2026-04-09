@@ -30,7 +30,7 @@ public class Player : MonoBehaviour, IDamageable
     [SerializeField] private Collider2D pickupCollider;
     
     // 武器
-    [SerializeField] private Weapon weapon;
+    public Weapon weapon;
     // 动作键盘映射
     private PlayerInput.GamePlayActions actions => GameManager.instance.actions;
     // 当前选择的物品
@@ -79,9 +79,11 @@ public class Player : MonoBehaviour, IDamageable
     // 受击后回血计时器
     private Clock canHealClock = new(5, true);
     
-    /* 荆棘相关 */
+    /* buff 相关 */
     // 是否有荆棘
     public bool isThorn { get; set; } = false;
+    // 是否免疫摔伤
+    public bool isIgnoreFall { get; set; } = false;
     // 荆棘类
     private class Thorn : IAttacker
     {
@@ -176,7 +178,7 @@ public class Player : MonoBehaviour, IDamageable
             var fallHeight = startFallHeight - transform.position.y;
             
             // 判断是否需要扣血
-            if (fallHeight > safeHeight)
+            if (!isIgnoreFall && fallHeight > safeHeight)
             {
                 // 核心计算
                 var t = Mathf.Clamp01((fallHeight - safeHeight) / (fatalHeight - safeHeight));

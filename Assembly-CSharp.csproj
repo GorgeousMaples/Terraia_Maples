@@ -49,14 +49,17 @@
     <Compile Include="Assets\Scripts\Manager\DropItemManager.cs" />
     <Compile Include="Assets\Scripts\Panel\InventoryPanel.cs" />
     <Compile Include="Assets\Scripts\Manager\InventoryManager.cs" />
+    <Compile Include="Assets\Scripts\Accessory\impl\猛爪手套.cs" />
     <Compile Include="Assets\Scripts\Tile\CustomTile.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\敏捷.cs" />
+    <Compile Include="Assets\Scripts\Panel\Game\Accessory.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\InventoryFrame.cs" />
     <Compile Include="Assets\Scripts\Manager\CameraManager.cs" />
     <Compile Include="Assets\Scripts\Tile\TileAtlas.cs" />
     <Compile Include="Assets\Scripts\Buff\BuffAtlas.cs" />
     <Compile Include="Assets\Scripts\Tile\TileClass.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\Potion.cs" />
+    <Compile Include="Assets\Scripts\Accessory\AccessoryEffect.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\InventoryItem.cs" />
     <Compile Include="Assets\Scripts\Tile\OreClass.cs" />
     <Compile Include="Assets\Scripts\Util\Enums.cs" />
@@ -66,6 +69,7 @@
     <Compile Include="Assets\Scripts\Panel\GamePanel.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\CraftFrame.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\InventoryBar.cs" />
+    <Compile Include="Assets\Scripts\Panel\Inventory\AccessoryBar.cs" />
     <Compile Include="Assets\Scripts\PlayerInput.cs" />
     <Compile Include="Assets\Scripts\Enemy\Zombie.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\耐药性.cs" />
@@ -84,6 +88,7 @@
     <Compile Include="Assets\Scripts\Panel\Game\DropItem.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\BuffBlock.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\BuffBar.cs" />
+    <Compile Include="Assets\Scripts\Accessory\impl\幸运马掌.cs" />
     <Compile Include="Assets\Scripts\Util\Singleton.cs" />
     <Compile Include="Assets\Scripts\Panel\AbstactPanel.cs" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />

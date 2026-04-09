@@ -6,8 +6,12 @@ using UnityEngine;
 
 public class InventoryManager : Singleton<InventoryManager>
 {
+    // 背包容量
+    private int itemSize = 40;
+    // 饰品数量
+    private int accessorySize = 5;
     // 物品数组
-    private Block[] blocks = new Block[40];
+    private Block[] blocks;
     // 声明委托
     public delegate void ChangeItem(int index, InventoryItem item, int count);
     // 声明事件
@@ -39,6 +43,7 @@ public class InventoryManager : Singleton<InventoryManager>
     
     protected override void OnAwake()
     {
+        blocks = new Block[itemSize + accessorySize];
         // 导入物品
         itemDict = Resources.LoadAll<InventoryItem>("Items")
             .ToDictionary(i => i.type, i => i);
@@ -58,6 +63,8 @@ public class InventoryManager : Singleton<InventoryManager>
         AddItem(ItemType.治疗药水, 5);
         AddItem(ItemType.敏捷药水, 5);
         AddItem(ItemType.恢复药水, 5);
+        AddItem(ItemType.幸运马掌, 1);
+        AddItem(ItemType.猛爪手套, 1);
     }
 
     // 设置物品
@@ -117,7 +124,7 @@ public class InventoryManager : Singleton<InventoryManager>
         {
             // 空位
             var nullIndex = -1;
-            for (var i = 0; i < blocks.Length; i++)
+            for (var i = 0; i < itemSize; i++)
             {
                 if (blocks[i] != null) continue;
                 nullIndex = i;
@@ -135,10 +142,14 @@ public class InventoryManager : Singleton<InventoryManager>
         DropItemManager.instance.ReturnItem(dropItem);
     }
     
-    // 交换物品
+    // 交换物品（拖动 index1 与 index2 交换）
     public void SwapItem(int index1, int index2)
     {
-        if (index1 == index2) return;
+        if (index1 == index2 || blocks[index1] == null) return;
+        // 如果往饰品栏中移动，那么要求该物品是饰品
+        if (IsAccessoryIndex(index2) && blocks[index1].item is not Accessory) return;
+        // 饰品效果
+        AccessoryEffect(index1, index2);
         // 一般来说，这里的 index1 的物品不为空，而 index2 的物品有可能为空
         if (blocks[index2] == null)
         {
@@ -158,9 +169,35 @@ public class InventoryManager : Singleton<InventoryManager>
             blockDict[blocks[index2].item.type] = blocks[index2];
         }
     }
+    
+    // 饰品效果管理
+    private void AccessoryEffect(int index1, int index2)
+    {
+        var f1 = IsAccessoryIndex(index1);
+        var f2 = IsAccessoryIndex(index2);
+        // 如果都是饰品位或者都不是饰品位则直接结束
+        if ((f1 && f2) || (!f1 && !f2)) return;
+        // 找到其中的饰品
+        var accessory = (blocks[index1].item as Accessory) ?? (blocks[index2].item as Accessory);
+        if (f1)
+        {
+            accessory?.effect.OnRemove();
+        }
+        else
+        {
+            accessory?.effect.OnApply();
+        }
+    }
 
     public bool HasMaterial(ItemType type, int num)
     {
         return blockDict.TryGetValue(type, out var block) && block.count >= num;
+    }
+    
+    // 判断某下标是否是饰品栏
+    private bool IsAccessoryIndex(int i)
+    {
+        var index = i - 40;
+        return index >= 0 && index < accessorySize;
     }
 }

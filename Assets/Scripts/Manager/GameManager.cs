@@ -411,7 +411,7 @@ public class GameManager : Singleton<GameManager>
             // 开始计时
             if (actions.Dig.IsPressed())
             {
-                digClock.SetCoolDownTime(2f);
+                digClock.SetCoolDownTime(1f);
                 digClock.Reset();
                 isDrinking = true;
             }

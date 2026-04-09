@@ -66,10 +66,7 @@ public class CraftFrame : MonoBehaviour
     {
         if (selectedBlock != block)
         {
-            if (selectedBlock is not null)
-            {
-                selectedBlock.HighlightBorder(false);
-            }
+            selectedBlock?.HighlightBorder(false);
             selectedBlock = block;
             selectedBlock.HighlightBorder(true);
         }

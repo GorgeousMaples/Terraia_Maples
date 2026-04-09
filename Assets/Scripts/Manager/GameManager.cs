@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
@@ -27,7 +28,6 @@ public class GameManager : Singleton<GameManager>
     public float heightScale { get; private set; } = 0.01f;
     
     /* 洞穴生成 */
-    
     // 洞穴阈值
     [field: SerializeField, Range(0, 1)] public float caveThreshold { get; private set; } = 0.5f;
     // 洞穴缩放
@@ -84,9 +84,10 @@ public class GameManager : Singleton<GameManager>
     // 掉落物管理器
     private DropItemManager dropItemManager => DropItemManager.instance;
     
-    protected override void OnAwake()
-    {
-    }
+    /* 怪物相关 */
+    private Pool<Enemy> enemyPool;
+    
+    protected override void OnAwake() { }
 
     private void Start()
     {
@@ -96,6 +97,7 @@ public class GameManager : Singleton<GameManager>
         cavePoints = new bool[worldSize.x, worldSize.y];
         tileData = new TileClass[4, worldSize.x, worldSize.y];
         treeDict = new List<(int, int)>[worldSize.x, worldSize.y];
+        enemyPool = new Pool<Enemy>(zombiePrefab, transform);
         input = new PlayerInput();
         input.Enable();
         InitCaves(); // 初始化洞穴
@@ -115,7 +117,6 @@ public class GameManager : Singleton<GameManager>
         var x = worldSize.x / 2;
         var y = GetHeight(x) + 1;
         player = Instantiate(playerPrefab, new Vector3(x, y, 0), Quaternion.identity);
-        Instantiate(zombiePrefab, new Vector3(x - 6, y, 0), Quaternion.identity);
     }
     
         
@@ -310,6 +311,13 @@ public class GameManager : Singleton<GameManager>
     // 获取瓦片的世界中心坐标
     private Vector3 GetTileCenterPos(Vector3Int cellPos) => tilemaps[0].GetCellCenterWorld(cellPos);
     
+    // 获取当前玩家所处的瓦片坐标
+    private (int, int) GetPlayerCellPos()
+    {
+        var pos = tilemaps[0].WorldToCell(player.transform.position);
+        return (pos.x, pos.y);
+    }
+    
     // 检测距离是否在玩家附近
     private bool IsWithinDistance()
     {
@@ -422,14 +430,13 @@ public class GameManager : Singleton<GameManager>
         hasFurnace = false;
         hasAnvil = false;
         // 获取玩家所在的瓦片坐标
-        // var playerPos = Camera.main.ScreenToWorldPoint(player.transform.position);
-        var pos = tilemaps[0].WorldToCell(player.transform.position);
+        var (px, py) = GetPlayerCellPos();
         const int layer = (int)Layers.Addons; 
         const int range = 2;
         // 判断玩家周围是否有对应工具方块
-        for (var x = pos.x - range; x <= pos.x + range; x++)
+        for (var x = px - range; x <= px + range; x++)
         {
-            for (var y = pos.y - range; y <= pos.y + range; y++)
+            for (var y = py - range; y <= py + range; y++)
             {
                 if (x < 0 || x >= worldSize.x || y < 0 || y >= worldSize.y) continue;
                 var tile = tileData[layer, x, y];
@@ -440,5 +447,32 @@ public class GameManager : Singleton<GameManager>
                 if (type == ItemType.铁砧) hasAnvil = true;
             }
         }
+    }
+    
+    /* 敌对生物相关 */
+    // 在玩家附近生成一个僵尸
+    public void GenerateEnemy()
+    {
+        var (px, py) = GetPlayerCellPos();
+        while (true)
+        {
+            // 生成在玩家左边还是右边
+            var dir = Random.Range(0, 2) == 1 ? 1 : -1;
+            // 生成的距离
+            var dis = Random.Range(6, 10);
+            var x = px + dir * dis;
+            if (x < 0 || x >= worldSize.x) continue;
+            var y = GetHeight(x);
+            // 生成一个僵尸
+            var zombie = (Zombie)enemyPool.Take(new Vector3(x, y + 1, 0));
+            zombie.Init();
+            break;
+        }
+    }
+
+    // 回收实体
+    public void ReturnEnemy(Enemy enemy)
+    {
+        enemyPool.Return(enemy);
     }
 }

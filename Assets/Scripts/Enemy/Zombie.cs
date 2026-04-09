@@ -47,6 +47,14 @@ public class Zombie : Enemy, IAttacker
         if (!invinClock.IsReady()) invinClock.Tick();
     }
 
+    public void Init()
+    {
+        // 重置血量
+        health = maxHealth;
+        // 恢复图标颜色
+        sr.color = Color.white;
+    }
+    
     // 实现接口中的方法
     public float Attack(RoleType role, out Vector2 force)
     {
@@ -90,7 +98,7 @@ public class Zombie : Enemy, IAttacker
     private void Die()
     {
         if (health != 0) return;
-        Destroy(gameObject);
+        GameManager.instance.ReturnEnemy(this);
     }
     
     // 被攻击

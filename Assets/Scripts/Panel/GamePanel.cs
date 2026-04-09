@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,12 +12,19 @@ public class GamePanel : AbstactPanel
     public Slider digBar;
     // 物品栏
     public InventoryBar inventoryBar;
+    // 生成僵尸
+    public Button zombieButton;
     
     // 玩家实例
     private Player player => GameManager.instance.player;
 
     protected override void OnAwake() { }
-    
+
+    private void Start()
+    {
+        zombieButton.onClick.AddListener(GameManager.instance.GenerateEnemy);
+    }
+
     public override void OnChange()
     {
         // 恢复游戏时间

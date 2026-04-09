@@ -18,8 +18,12 @@ public class Weapon : MonoBehaviour, IAttacker
     {
         gameObject.SetActive(active);
         isSlashing = false;
-        transform.rotation = Quaternion.Euler(0f, 0f, -30f);
+        transform.rotation = Quaternion.Euler(0f, 0f, 30f);
     }
+    // 玩家
+    private Player player => GameManager.instance.player;
+    // 朝向
+    private int dir => player.transform.localScale.x > 0 ? -1 : 1;
 
     // 设置图标
     public void SetSprite(Sprite sprite) => sr.sprite = sprite;
@@ -56,7 +60,7 @@ public class Weapon : MonoBehaviour, IAttacker
 
     public float Attack(RoleType role, out Vector2 force)
     {
-        force = Vector2.zero;
+        force = new Vector2(10f * dir, 7f);
         return damage;
     }
 }

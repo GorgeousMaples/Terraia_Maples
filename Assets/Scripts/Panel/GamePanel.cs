@@ -12,6 +12,8 @@ public class GamePanel : AbstactPanel
     public Slider digBar;
     // 物品栏
     public InventoryBar inventoryBar;
+    // buff 栏
+    public BuffBar buffBar;
     // 生成僵尸
     public Button zombieButton;
     

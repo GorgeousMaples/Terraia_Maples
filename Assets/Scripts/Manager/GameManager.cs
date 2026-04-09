@@ -67,6 +67,8 @@ public class GameManager : Singleton<GameManager>
     /* 挖掘相关 */
     // 正在挖掘
     private bool isDigging = false;
+    // 正在饮用
+    private bool isDrinking = false;
     // 最大挖掘距离
     private float maxDigDistance = 5f;
     // 挖掘计时器
@@ -109,6 +111,7 @@ public class GameManager : Singleton<GameManager>
     {
         PlaceBlock();
         DigBlock();
+        DrinkPotion();
     }
     
     // 初始化玩家
@@ -395,16 +398,58 @@ public class GameManager : Singleton<GameManager>
         }
     }
     
+    // 喝药水
+    private void DrinkPotion()
+    {
+        // 如果当前选择的不是药水，则返回
+        if (selectedItem is not Potion potion) return;
+        // 如果当前是耐药性，则也不能喝药水
+        if (potion.isHealType && !player.allowHeal) return;
+
+        if (!isDrinking)
+        {
+            // 开始计时
+            if (actions.Dig.IsPressed())
+            {
+                digClock.SetCoolDownTime(2f);
+                digClock.Reset();
+                isDrinking = true;
+            }
+        }
+        else
+        {
+            // 如果鼠标松开则停止饮用
+            if (actions.Dig.WasReleasedThisFrame())
+            {
+                isDrinking = false;
+                digClock.Reset();
+            }
+            else
+            {
+                // 计时
+                digClock.Tick();
+                // 判断是否喝完
+                if (digClock.IsReady())
+                {
+                    potion.Drink();
+                    InventoryManager.instance.AddSelectedItemCount(-1);
+                    isDrinking = false;
+                    digClock.Reset();
+                }
+            }
+        }
+    }
+    
     // 放置物品
     private void PlaceBlock()
     {
         if (!actions.Place.WasPressedThisFrame()) return;
         // 如果瓦片为空，则不能放置
-        if (selectedItem == null || selectedItem.placeTile == null) return;
+        if (selectedItem?.placeTile is null) return;
         var pos = GetTilePosUnderMouse();
         var tile = tileData[pos.z, pos.x, pos.y];
         // 如果放置处有方块，则也不能放置
-        if (tile != null) return;
+        if (tile is not null) return;
         // 检测周围是否有方块（只在 Ground 层中检测）
         const int layer = (int)Layers.Ground;
         var flag = false;

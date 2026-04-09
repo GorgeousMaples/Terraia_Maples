@@ -49,10 +49,15 @@ public class InventoryManager : Singleton<InventoryManager>
         SetItem(0, ItemType.铁剑, 1);
         SetItem(1, ItemType.铁斧, 1);
         SetItem(2, ItemType.铁镐, 1);
-        SetItem(3, ItemType.泥土, 20);
-        SetItem(4, ItemType.石头, 20);
-        SetItem(5, ItemType.史莱姆凝胶, 10);
-        SetItem(6, ItemType.木材, 30);
+        // SetItem(3, ItemType.泥土, 20);
+        // SetItem(4, ItemType.石头, 20);
+        // SetItem(5, ItemType.史莱姆凝胶, 10);
+        // SetItem(6, ItemType.木材, 30);
+        AddItem(ItemType.荆棘药水, 5);
+        AddItem(ItemType.铁皮药水, 5);
+        AddItem(ItemType.治疗药水, 5);
+        AddItem(ItemType.敏捷药水, 5);
+        AddItem(ItemType.恢复药水, 5);
     }
 
     // 设置物品
@@ -88,7 +93,7 @@ public class InventoryManager : Singleton<InventoryManager>
     }
 
     // 给物品添加数量
-    public void AddItemCount(int index, int num)
+    public void AddItem(int index, int num)
     {
         if (index < 0 || index >= blocks.Length || blocks[index] == null) return;
         SetItem(index, blocks[index].item, blocks[index].count + num);
@@ -97,16 +102,16 @@ public class InventoryManager : Singleton<InventoryManager>
     // 给当前选中的物品添加数量
     public void AddSelectedItemCount(int num)
     {
-        AddItemCount(selectedIndex, num);
+        AddItem(selectedIndex, num);
     }
     
     // 根据物品类型添加数量
-    public void AddItemCount(ItemType type, int num)
+    public void AddItem(ItemType type, int num)
     {
         // 尝试在背包中找原有的
         if (blockDict.TryGetValue(type, out var block))
         {
-            AddItemCount(block.index, num);
+            AddItem(block.index, num);
         }
         else
         {
@@ -126,7 +131,7 @@ public class InventoryManager : Singleton<InventoryManager>
     // 拾取物品
     public void PickupItem(DropItem dropItem)
     {
-        AddItemCount(dropItem.item.type, dropItem.count);
+        AddItem(dropItem.item.type, dropItem.count);
         DropItemManager.instance.ReturnItem(dropItem);
     }
     

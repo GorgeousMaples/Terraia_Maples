@@ -99,9 +99,9 @@ public class CraftFrame : MonoBehaviour
         {
             foreach (var material in rule.materials)
             {
-                InventoryManager.instance.AddItemCount(material.item.type, -material.count);
+                InventoryManager.instance.AddItem(material.item.type, -material.count);
             }
-            InventoryManager.instance.AddItemCount(type, 1);
+            InventoryManager.instance.AddItem(type, 1);
             Refresh();
         }
     }

@@ -60,7 +60,7 @@ public class InventoryBar : MonoBehaviour
         selectedIndex = block.index;
         block.HighlightBorder(true);
         // 判断是否是工具需要设置图标
-        if (block.item.funcList.Contains(FuncType.剑))
+        if (block.item is not null && block.item.funcList.Contains(FuncType.剑))
         {
             var sprite = block.item.icon;
             player.EquipWeapon(sprite);

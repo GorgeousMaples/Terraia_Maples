@@ -25,6 +25,8 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
     public InventoryItem item { get; private set; }
     // 类型
     public ItemType itemType => item.type;
+    // 原始图标大小
+    private float size;
     
     // 被选择的图标
     [SerializeField] private Sprite selectedSprite;
@@ -40,6 +42,7 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
     private void Awake()
     {
         button = GetComponent<Button>();
+        size = itemImage.rectTransform.sizeDelta.y;
     }
 
     public void Init(Action<InventoryBlock> action, InventoryItem item = null)
@@ -60,7 +63,7 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
         {
             if (!itemImage.enabled) itemImage.enabled = true;
             this.item = item;
-            itemImage.sprite = item.icon;
+            SetSprite(item.icon);
         }
     }
 
@@ -83,6 +86,32 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
         {
             stackCount = i;
             stackText.text = i > 1 ? i.ToString() : "";
+        }
+    }
+    
+    // 设置物品图标
+    private void SetSprite(Sprite icon)
+    {
+        itemImage.sprite = icon;
+        // 获取 Sprite 的原始尺寸
+        var spriteSize = icon.rect.size;
+    
+        // 计算宽高比
+        var aspectRatio = spriteSize.x / spriteSize.y;
+    
+        if (aspectRatio > 1) // 宽度 > 高度
+        {
+            // 保持宽度不变，调整高度保持比例
+            itemImage.rectTransform.sizeDelta = new Vector2(size, size / aspectRatio);
+        }
+        else if (aspectRatio < 1) // 高度 > 宽度
+        {
+            // 保持高度不变，调整宽度保持比例
+            itemImage.rectTransform.sizeDelta = new Vector2(size * aspectRatio, size);
+        }
+        else // 1:1 正方形
+        {
+            itemImage.rectTransform.sizeDelta = new Vector2(size, size);
         }
     }
     

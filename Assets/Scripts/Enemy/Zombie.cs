@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Zombie : Enemy, IAttacker
+public class Zombie : Enemy, IAttacker, IDamageable
 {
     // 伤害
     private float damage = 5f;
@@ -28,6 +28,8 @@ public class Zombie : Enemy, IAttacker
     private int groundLayer;
     // 是否着地
     private bool isGround => groundCollider.IsTouchingLayers(groundLayer);
+    // 是否正在受击
+    private bool isAttcked = false;
     // 无敌时间计时器
     private Clock invinClock = new(0.3f, true);
 
@@ -61,6 +63,16 @@ public class Zombie : Enemy, IAttacker
         force = rb.velocity + new Vector2(0, 7f);
         return damage;
     }
+    // 被攻击
+    public void OnAttacked(IAttacker attacker)
+    {
+        if (!invinClock.IsReady()) return;
+        var damage = attacker.Attack(role, out var force);
+        health -= damage;
+        rb.AddForce(force, ForceMode2D.Impulse);
+        StartCoroutine(UIManager.FlashRoutine(sr));
+        invinClock.Reset();
+    }
     // 接口中的抽象属性
     public RoleType role => base.role;
 
@@ -76,7 +88,11 @@ public class Zombie : Enemy, IAttacker
         // 方向
         var dir = player.transform.position.x > transform.position.x ? 1 : -1;
         sr.flipX = dir == 1;
-        rb.velocity = new Vector2(dir * moveSpeed, rb.velocity.y);
+        // 着地了才能移动
+        if (isGround && invinClock.IsReady())
+        {
+            rb.velocity = new Vector2(dir * moveSpeed, rb.velocity.y);
+        }
         
         // 检测移动方向上的一定距离是否有地面碰撞体
         var hit = Physics2D.Raycast(
@@ -101,16 +117,7 @@ public class Zombie : Enemy, IAttacker
         GameManager.instance.ReturnEnemy(this);
     }
     
-    // 被攻击
-    private void OnAttacked(IAttacker attacker)
-    {
-        if (!invinClock.IsReady()) return;
-        var damage = attacker.Attack(role, out var force);
-        health -= damage;
-        // rb.AddForce(force, ForceMode2D.Impulse);
-        StartCoroutine(UIManager.FlashRoutine(sr));
-        invinClock.Reset();
-    }
+
 
     private void OnTriggerEnter2D(Collider2D other)
     {

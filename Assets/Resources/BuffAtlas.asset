@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773bfde5cc482af459ec6a4aea535ca9, type: 3}
+  m_Name: BuffAtlas
+  m_EditorClassIdentifier: 
+  buffs:
+  - {fileID: 8730248473166520082, guid: a50fedf908ca2604fb03b7defd29eecd, type: 3}
+  - {fileID: 5923240957743307751, guid: bc9e05a5b54c5a2428a95950308af8f7, type: 3}
+  - {fileID: 5283245830049611990, guid: 6b395c9f491f9df45862c2da48760229, type: 3}
+  - {fileID: -2618965526899827244, guid: 31130d4f6553258488dab878f6cb13c7, type: 3}
+  - {fileID: -593458751214149664, guid: 3c18642bb762d3b45bfde57a0e4a6b57, type: 3}

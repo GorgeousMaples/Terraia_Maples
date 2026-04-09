@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Player : MonoBehaviour
+public class Player : MonoBehaviour, IDamageable
 {
     // 刚体
     private Rigidbody2D rb;
@@ -18,9 +18,11 @@ public class Player : MonoBehaviour
     private RoleType role = RoleType.玩家;
     
     // 移动速度
-    [SerializeField] private float moveSpeed = 7f;
+    public float moveSpeed { get; set; } = 7f;
     // 跳跃力量
-    [SerializeField] private float jumpForce = 12f;
+    public float jumpForce { get; set; } = 12f;
+    // 防御值
+    public float defense { get; set; } = 0;
     
     // 地面检测器
     [SerializeField] private Collider2D groundCollider;
@@ -30,7 +32,9 @@ public class Player : MonoBehaviour
     // 武器
     [SerializeField] private Weapon weapon;
     // 动作键盘映射
-    public PlayerInput.GamePlayActions actions => GameManager.instance.actions;
+    private PlayerInput.GamePlayActions actions => GameManager.instance.actions;
+    // 当前选择的物品
+    private InventoryItem selectedItem => UIManager.instance.gamePanel.inventoryBar.selectedItem;
     
     // 上一个拾取的物体
     private DropItem lastPickup;
@@ -45,7 +49,7 @@ public class Player : MonoBehaviour
     public float health
     {
         get => _health;
-        private set => _health = Mathf.Clamp(value, 0f, maxHealth);
+        set => _health = Mathf.Clamp(value, 0f, maxHealth);
     }
     
     /* 回血相关 */
@@ -57,6 +61,8 @@ public class Player : MonoBehaviour
     private bool isRunning = false;
     // 回血计数器
     private Clock healClock = new(1, true);
+    // 是否允许使用回血道具
+    public bool allowHeal { get; set; } = true;
     
     /* 坠落相关 */
     private bool isFalling = false;
@@ -72,6 +78,24 @@ public class Player : MonoBehaviour
     private Clock invinClock = new(1, true);
     // 受击后回血计时器
     private Clock canHealClock = new(5, true);
+    
+    /* 荆棘相关 */
+    // 是否有荆棘
+    public bool isThorn { get; set; } = false;
+    // 荆棘类
+    private class Thorn : IAttacker
+    {
+        public float Attack(RoleType role, out Vector2 force)
+        {
+            force = Vector2.zero;
+            // 荆棘造成 2 点伤害
+            return 2f;
+        }
+
+        public RoleType role => RoleType.玩家;
+    }
+    // 荆棘
+    private Thorn thorn = new();
 
     private void Awake()
     {
@@ -189,10 +213,14 @@ public class Player : MonoBehaviour
     {
         if (other.otherCollider != coll) return;
         if (!invinClock.IsReady()) return;
-        // 获取攻击者
+        // 受击
         var attacker = other.gameObject.GetComponent<IAttacker>();
         if (attacker is null) return;
         OnAttacked(attacker);
+        // 荆棘
+        if (!isThorn) return;
+        var enemy = other.gameObject.GetComponent<IDamageable>();
+        enemy?.OnAttacked(thorn);
     }
     
     // 装备武器
@@ -210,10 +238,12 @@ public class Player : MonoBehaviour
     }
     
     // 被攻击
-    private void OnAttacked(IAttacker attacker)
+    public void OnAttacked(IAttacker attacker)
     {
         var damage = attacker.Attack(role, out var force);
-        health -= damage;
+        // 根据防御值计算伤害
+        var reduction = Mathf.Max(1, damage - defense * 0.5f);
+        health -= reduction;
         rb.AddForce(force, ForceMode2D.Impulse);
         StartCoroutine(UIManager.FlashRoutine(sr));
         invinClock.Reset();

@@ -5,7 +5,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class InventoryBlock : 
+    MonoBehaviour, 
+    IBeginDragHandler, IDragHandler, IEndDragHandler,
+    IPointerEnterHandler, IPointerExitHandler
 {
     // 边框
     public Image borderImage;
@@ -200,5 +203,16 @@ public class InventoryBlock : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
         }
         
         return null;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (item is null) return;
+        UIManager.instance.tip.OnEnter(item.name);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        UIManager.instance.tip.OnExit();
     }
 }

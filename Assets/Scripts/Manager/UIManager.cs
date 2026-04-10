@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
@@ -26,6 +27,9 @@ public class UIManager : Singleton<UIManager>
     // 死亡面板
     public DeathPanel deathPanel;
     
+    // 物品提示
+    public Tip tip;
+    
     // 面板字典
     private Dictionary<PanelType, AbstactPanel> panelDict = new();
     // 当前面板
@@ -33,6 +37,7 @@ public class UIManager : Singleton<UIManager>
 
     protected override void OnAwake()
     {
+        tip.Init();
         panelDict.Add(startPanel.type, startPanel);
         panelDict.Add(gamePanel.type, gamePanel);
         panelDict.Add(inventoryPanel.type, inventoryPanel);

@@ -3,9 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class BuffBlock : MonoBehaviour
+public class BuffBlock : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     // 图标
     [SerializeField] private Image image;
@@ -72,5 +73,16 @@ public class BuffBlock : MonoBehaviour
         var n3 = time / 60 % 10;
         var n4 = time / 600;
         timeText.text = $"{n4}{n3}:{n2}{n1}";
+    }
+    
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (buff is null) return;
+        UIManager.instance.tip.OnEnter(buff.name);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        UIManager.instance.tip.OnExit();
     }
 }

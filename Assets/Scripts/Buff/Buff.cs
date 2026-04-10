@@ -11,6 +11,9 @@ public abstract class Buff : MonoBehaviour
     // 是否是负面效果
     public bool isDebuff;
     
+    // 名字
+    public string name => type.ToString();
+    
     // 玩家
     protected Player player => GameManager.instance.player;
 

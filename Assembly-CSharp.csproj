@@ -65,6 +65,7 @@
     <Compile Include="Assets\Scripts\Tile\OreClass.cs" />
     <Compile Include="Assets\Scripts\Util\Enums.cs" />
     <Compile Include="Assets\Scripts\Buff\Buff.cs" />
+    <Compile Include="Assets\Scripts\Panel\Tip.cs" />
     <Compile Include="Assets\Scripts\Manager\GameManager.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\恢复.cs" />
     <Compile Include="Assets\Scripts\Panel\GamePanel.cs" />

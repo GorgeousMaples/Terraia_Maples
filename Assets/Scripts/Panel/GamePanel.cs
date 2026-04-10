@@ -19,7 +19,7 @@ public class GamePanel : AbstactPanel
     // 饰品栏
     public AccessoryBar accessoryBar;
     // 生成僵尸
-    public Button zombieButton;
+    public Button enemyButton;
     
     // 玩家实例
     private Player player => GameManager.instance.player;
@@ -28,7 +28,7 @@ public class GamePanel : AbstactPanel
 
     private void Start()
     {
-        zombieButton.onClick.AddListener(GameManager.instance.GenerateEnemy);
+        enemyButton.onClick.AddListener(EnemyManger.instance.GenerateEnemy);
     }
 
     public override void OnChange()

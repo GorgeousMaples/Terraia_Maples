@@ -20,4 +20,6 @@ public abstract class Enemy : MonoBehaviour
         get => _health;
         set => _health = Mathf.Clamp(value, 0f, maxHealth);
     }
+
+    public abstract void Init();
 }

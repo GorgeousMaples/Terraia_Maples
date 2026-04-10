@@ -69,9 +69,6 @@ public class GameManager : Singleton<GameManager>
     /* 玩家生成 */
     // 玩家预制体
     [SerializeField] private Player playerPrefab;
-
-    [SerializeField] private Zombie zombiePrefab;
-
     // 玩家实体
     public Player player { get; private set; }
 
@@ -110,23 +107,14 @@ public class GameManager : Singleton<GameManager>
     // 掉落物管理器
     private DropItemManager dropItemManager => DropItemManager.instance;
 
-    /* 怪物相关 */
-    private Pool<Enemy> enemyPool;
-
     protected override void OnAwake()
     {
         worldSize = chunkSize * chunkScale;
         cavePoints = new bool[worldSize.x, worldSize.y];
         tileData = new TileClass[4, worldSize.x, worldSize.y];
         treeDict = new List<(int, int)>[worldSize.x, worldSize.y];
-        enemyPool = new Pool<Enemy>(zombiePrefab, transform);
         input = new PlayerInput();
         input.Enable();
-    }
-
-    private void Start()
-    {
-
     }
 
     private void Update()
@@ -142,6 +130,7 @@ public class GameManager : Singleton<GameManager>
     {
         if (seed == 0)
             seed = Random.Range(-1000, 1000); // 如果种子为 0， 则随机生成一个种子
+        this.seed = seed;
         Random.InitState(seed); // 根据种子设定随机器
         InitCaves(); // 初始化洞穴
         InitMap(); // 初始化地图
@@ -197,7 +186,7 @@ public class GameManager : Singleton<GameManager>
                 TileClass tileToPlace;
                 if (y > height - Random.Range(3, 5))
                     tileToPlace = tileAtlas.surfaceBlock1;
-                else if (y > height - Random.Range(30, 40))
+                else if (y > height - Random.Range(15, 25))
                     tileToPlace = tileAtlas.surfaceBlock2;
                 else
                     tileToPlace = tileAtlas.stoneBlock;
@@ -219,7 +208,7 @@ public class GameManager : Singleton<GameManager>
                 // 生成墙壁
                 if (y != height - 1)
                 {
-                    if (y > height - Random.Range(30, 40))
+                    if (y > height - Random.Range(15, 25))
                         PlaceTile(tileAtlas.surfaceWall, x, y); // 生成表层墙
                     else
                         PlaceTile(tileAtlas.stoneWall, x, y); // 生成深层墙
@@ -428,7 +417,7 @@ public class GameManager : Singleton<GameManager>
                         // 将其从字典中移除
                         treeDict[lockedPos.x, lockedPos.y] = null;
                         var count = tile.dropCount * list.Count / 2;
-                        dropItemManager.GenerateItem(tile.dropItem, count, pos);
+                        dropItemManager.GenerateItem(tile.dropItem.type, count, pos);
                     }
                     else
                     {
@@ -436,7 +425,7 @@ public class GameManager : Singleton<GameManager>
                         // 判断是否有掉落物
                         if (tile.dropItem is not null)
                         {
-                            dropItemManager.GenerateItem(tile.dropItem, tile.dropCount, pos);
+                            dropItemManager.GenerateItem(tile.dropItem.type, tile.dropCount, pos);
                         }
                     }
 
@@ -543,10 +532,9 @@ public class GameManager : Singleton<GameManager>
             }
         }
     }
-
-    /* 敌对生物相关 */
-    // 在玩家附近生成一个僵尸
-    public void GenerateEnemy()
+    
+    // 生成一个敌人的位置
+    public (int, int) GenerateEnemyPos(int minDis = 10, int  maxDis = 20)
     {
         var (px, py) = GetPlayerCellPos();
         while (true)
@@ -554,21 +542,11 @@ public class GameManager : Singleton<GameManager>
             // 生成在玩家左边还是右边
             var dir = Random.Range(0, 2) == 1 ? 1 : -1;
             // 生成的距离
-            var dis = Random.Range(6, 10);
+            var dis = Random.Range(minDis, maxDis);
             var x = px + dir * dis;
             if (x < 0 || x >= worldSize.x) continue;
             var y = GetHeight(x);
-            // 生成一个僵尸
-            var zombie = (Zombie)enemyPool.Take(new Vector3(x, y + 1, 0));
-            zombie.Init();
-            break;
+            return (x, y);
         }
     }
-
-    // 回收实体
-    public void ReturnEnemy(Enemy enemy)
-    {
-        enemyPool.Return(enemy);
-    }
-
 }

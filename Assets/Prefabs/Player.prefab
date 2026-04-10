@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8099530913596557474}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WeaponPivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -47,7 +47,7 @@ GameObject:
   - component: {fileID: 397069968520086617}
   - component: {fileID: 5552674752102480543}
   - component: {fileID: 8921777859658707931}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -224,8 +224,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   coll: {fileID: 397069968520086617}
-  moveSpeed: 7
-  jumpForce: 12
   groundCollider: {fileID: 5217705281603266440}
   pickupCollider: {fileID: 8921777859658707931}
   weapon: {fileID: 8300575064322412532}
@@ -276,7 +274,7 @@ GameObject:
   m_Component:
   - component: {fileID: 636886216302013909}
   - component: {fileID: 5217705281603266440}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Foot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -400,9 +398,17 @@ PrefabInstance:
       propertyPath: m_IsTrigger
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6964145846270421463, guid: 22e6d0f528a9d8544a651774b5992c9d, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 7600397736633684096, guid: 22e6d0f528a9d8544a651774b5992c9d, type: 3}
       propertyPath: m_Name
       value: Sword
+      objectReference: {fileID: 0}
+    - target: {fileID: 7600397736633684096, guid: 22e6d0f528a9d8544a651774b5992c9d, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 7600397736633684096, guid: 22e6d0f528a9d8544a651774b5992c9d, type: 3}
       propertyPath: m_IsActive

@@ -89,6 +89,7 @@
     <Compile Include="Assets\Scripts\Player.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\CraftRule.cs" />
     <Compile Include="Assets\Scripts\Enemy\Interface\IAttacker.cs" />
+    <Compile Include="Assets\Scripts\Enemy\Slime.cs" />
     <Compile Include="Assets\Scripts\Weapon.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\DropItem.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\BuffBlock.cs" />
@@ -96,6 +97,7 @@
     <Compile Include="Assets\Scripts\Accessory\impl\幸运马掌.cs" />
     <Compile Include="Assets\Scripts\Util\Singleton.cs" />
     <Compile Include="Assets\Scripts\Panel\AbstactPanel.cs" />
+    <Compile Include="Assets\Scripts\Manager\EnemyManger.cs" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader" />

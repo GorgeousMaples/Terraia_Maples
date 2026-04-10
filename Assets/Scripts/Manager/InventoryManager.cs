@@ -54,17 +54,17 @@ public class InventoryManager : Singleton<InventoryManager>
         SetItem(0, ItemType.铁剑, 1);
         SetItem(1, ItemType.铁斧, 1);
         SetItem(2, ItemType.铁镐, 1);
-        // SetItem(3, ItemType.泥土, 20);
-        // SetItem(4, ItemType.石头, 20);
+        SetItem(3, ItemType.泥土, 20);
+        SetItem(4, ItemType.石头, 20);
         // SetItem(5, ItemType.史莱姆凝胶, 10);
         // SetItem(6, ItemType.木材, 30);
-        AddItem(ItemType.荆棘药水, 5);
-        AddItem(ItemType.铁皮药水, 5);
-        AddItem(ItemType.治疗药水, 5);
-        AddItem(ItemType.敏捷药水, 5);
-        AddItem(ItemType.恢复药水, 5);
-        AddItem(ItemType.幸运马掌, 1);
-        AddItem(ItemType.猛爪手套, 1);
+        SetItem(10, ItemType.荆棘药水, 5);
+        SetItem(11, ItemType.铁皮药水, 5);
+        SetItem(12, ItemType.治疗药水, 5);
+        SetItem(13, ItemType.敏捷药水, 5);
+        SetItem(14, ItemType.恢复药水, 5);
+        SetItem(20, ItemType.幸运马掌, 1);
+        SetItem(21, ItemType.猛爪手套, 1);
     }
 
     // 设置物品

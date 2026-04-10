@@ -49,7 +49,7 @@ public class Zombie : Enemy, IAttacker, IDamageable
         if (!invinClock.IsReady()) invinClock.Tick();
     }
 
-    public void Init()
+    public override void Init()
     {
         // 重置血量
         health = maxHealth;
@@ -114,7 +114,7 @@ public class Zombie : Enemy, IAttacker, IDamageable
     private void Die()
     {
         if (health != 0) return;
-        GameManager.instance.ReturnEnemy(this);
+        EnemyManger.instance.ReturnEnemy(this);
     }
     
 

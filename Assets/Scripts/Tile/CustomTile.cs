@@ -24,7 +24,7 @@ public class CustomTile : RuleTile<CustomTile.Neighbor>
             3 => specifiedBlocks.Contains(other) || other == this,
             4 => specifiedBlocks.Contains(other),
             5 => !specifiedBlocks.Contains(other) && other != this,
-            6 => other == null,
+            6 => other is null,
             _ => base.RuleMatch(neighbor, other)
         };
     }

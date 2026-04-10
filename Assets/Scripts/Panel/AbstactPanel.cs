@@ -5,7 +5,7 @@ using UnityEngine;
 public abstract class AbstactPanel : MonoBehaviour
 {
     // 面板类型
-    public PanelType type;
+    public abstract PanelType type { get; }
     // 画布
     [HideInInspector] public CanvasGroup canvasGroup;
     // 切换到该面板时调用

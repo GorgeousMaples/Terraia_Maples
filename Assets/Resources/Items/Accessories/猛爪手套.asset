@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ca167ae76fd41b99df0131aaf66c642, type: 3}
   m_Name: "\u731B\u722A\u624B\u5957"
   m_EditorClassIdentifier: 
-  type: 18
-  icon: {fileID: 21300000, guid: 770a21e5769cdf24d8a0a5e0110e7ca5, type: 3}
+  type: 19
+  icon: {fileID: 21300000, guid: 32a3eff0935f3fc419229dd3bdc06fc4, type: 3}
   placeTile: {fileID: 0}
   funcList: 
-  effect: {fileID: 68690049228636795, guid: 83d118e29b50cf44f906a805584b7ce1, type: 3}
+  effect: {fileID: -6064297830912032438, guid: 7fd79f267e142b54292e2541673f204a, type: 3}

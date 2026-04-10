@@ -30,6 +30,7 @@ public class InventoryBar : MonoBehaviour
 
     private void Update()
     {
+        if (!GameManager.instance.isInit) return;
         // 检测数字键 0-9
         for (var i = 0; i <= 9; i++)
         {

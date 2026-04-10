@@ -12,6 +12,7 @@ public class CameraManager : MonoBehaviour
     
     private void LateUpdate()
     {
+        if (GameManager.instance.player is null) return;
         // 计算目标位置
        var targetPosition = new Vector3(
             target.position.x,

@@ -15,10 +15,16 @@ public class UIManager : Singleton<UIManager>
     // 键盘控制
     private PlayerInput.GamePlayActions actions => GameManager.instance.actions;
     
+    // 开始面板
+    public StartPanel startPanel;
     // 游戏面板
     public GamePanel gamePanel;
     // 背包面板
     public InventoryPanel inventoryPanel;
+    // 暂停面板
+    public PausePanel pausePanel;
+    // 死亡面板
+    public DeathPanel deathPanel;
     
     // 面板字典
     private Dictionary<PanelType, AbstactPanel> panelDict = new();
@@ -27,9 +33,12 @@ public class UIManager : Singleton<UIManager>
 
     protected override void OnAwake()
     {
+        panelDict.Add(startPanel.type, startPanel);
         panelDict.Add(gamePanel.type, gamePanel);
         panelDict.Add(inventoryPanel.type, inventoryPanel);
-        ChangePanel(PanelType.Game);
+        panelDict.Add(pausePanel.type, pausePanel);
+        panelDict.Add(deathPanel.type, deathPanel);
+        ChangePanel(PanelType.Start);
     }
 
     private void Update()
@@ -40,6 +49,10 @@ public class UIManager : Singleton<UIManager>
             {
                 ChangePanel(PanelType.Inventory);
             }
+            if (actions.OpenMenu.WasPressedThisFrame())
+            {
+                ChangePanel(PanelType.Pause);
+            }
         }
         else if (currentPanel.type == PanelType.Inventory)
         {
@@ -47,11 +60,15 @@ public class UIManager : Singleton<UIManager>
             {
                 ChangePanel(PanelType.Game);
             }
+            if (actions.OpenMenu.WasPressedThisFrame())
+            {
+                ChangePanel(PanelType.Pause);
+            }
         }
     }
 
     // 切换面板
-    private void ChangePanel(PanelType panelType)
+    public void ChangePanel(PanelType panelType)
     {
         if (currentPanel is not null)
         {
@@ -61,6 +78,15 @@ public class UIManager : Singleton<UIManager>
         var targetPanel = panelDict[panelType];
         targetPanel.OnChange();
         targetPanel.SetVisible(true); // 显示
+        // BGM 相关
+        if (currentPanel?.type == PanelType.Start)
+        {
+            MusicManager.instance.PlayMainMusic();
+        }
+        else if (panelType == PanelType.Start)
+        {
+            MusicManager.instance.PlayTitleMusic();
+        }
         currentPanel = targetPanel;
     }
     

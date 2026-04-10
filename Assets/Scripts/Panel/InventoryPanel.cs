@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class InventoryPanel : AbstactPanel
 {
+    public override PanelType type => PanelType.Inventory;
+    
     // 背包栏
     public InventoryFrame inventoryFrame;
     // 合成栏

@@ -55,6 +55,7 @@
     <Compile Include="Assets\Scripts\Panel\Game\Accessory.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\InventoryFrame.cs" />
     <Compile Include="Assets\Scripts\Manager\CameraManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\PausePanel.cs" />
     <Compile Include="Assets\Scripts\Tile\TileAtlas.cs" />
     <Compile Include="Assets\Scripts\Buff\BuffAtlas.cs" />
     <Compile Include="Assets\Scripts\Tile\TileClass.cs" />
@@ -70,6 +71,8 @@
     <Compile Include="Assets\Scripts\Panel\Inventory\CraftFrame.cs" />
     <Compile Include="Assets\Scripts\Panel\Game\InventoryBar.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\AccessoryBar.cs" />
+    <Compile Include="Assets\Scripts\Manager\MusicManager.cs" />
+    <Compile Include="Assets\Scripts\Panel\DeathPanel.cs" />
     <Compile Include="Assets\Scripts\PlayerInput.cs" />
     <Compile Include="Assets\Scripts\Enemy\Zombie.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\耐药性.cs" />
@@ -80,6 +83,7 @@
     <Compile Include="Assets\Scripts\Util\Clock.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\铁皮.cs" />
     <Compile Include="Assets\Scripts\Enemy\Interface\IDamageable.cs" />
+    <Compile Include="Assets\Scripts\Panel\StartPanel.cs" />
     <Compile Include="Assets\Scripts\Buff\impl\荆棘.cs" />
     <Compile Include="Assets\Scripts\Player.cs" />
     <Compile Include="Assets\Scripts\Panel\Inventory\CraftRule.cs" />

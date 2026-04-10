@@ -1,7 +1,7 @@
 ﻿// 面板枚举
 public enum PanelType
 {
-    Start, Game, Inventory
+    Start, Game, Inventory, Pause, Death
 }
 
 // 功能类型

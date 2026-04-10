@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class GamePanel : AbstactPanel
 {
+    public override PanelType type => PanelType.Game;
+    
     // 玩家血条
     public Slider hpBar;
     // 挖掘进度条
@@ -37,6 +39,7 @@ public class GamePanel : AbstactPanel
     
     private void Update()
     {
+        if (player is null) return;
         hpBar.value = player.health / player.maxHealth;
         digBar.value = GameManager.instance.digClock.t;
     }

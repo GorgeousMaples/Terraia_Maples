@@ -112,6 +112,7 @@ public class Player : MonoBehaviour, IDamageable
         Heal();
         Fall();
         Slash();
+        Die();
         if (!invinClock.IsReady()) invinClock.Tick();
         if (!canHealClock.IsReady()) canHealClock.Tick();
     }
@@ -199,6 +200,16 @@ public class Player : MonoBehaviour, IDamageable
     {
         if (!weapon.isActive || weapon.isSlashing || !actions.Slash.WasPressedThisFrame()) return;
         weapon.Slash();
+    }
+    
+    // 死亡
+    private void Die()
+    {
+        if (health == 0)
+        {
+            // 切换到死亡面板
+            UIManager.instance.ChangePanel(PanelType.Death);
+        }
     }
     
     // 拾取

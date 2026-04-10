@@ -62,6 +62,15 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""OpenMenu"",
+                    ""type"": ""Button"",
+                    ""id"": ""6cbc5558-d880-45c3-9c6b-4073330c3981"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -108,6 +117,17 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""action"": ""Slash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""68db1d85-ef1b-48fb-b820-9956327871c8"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenMenu"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -120,6 +140,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         m_GamePlay_Place = m_GamePlay.FindAction("Place", throwIfNotFound: true);
         m_GamePlay_OpenInventory = m_GamePlay.FindAction("OpenInventory", throwIfNotFound: true);
         m_GamePlay_Slash = m_GamePlay.FindAction("Slash", throwIfNotFound: true);
+        m_GamePlay_OpenMenu = m_GamePlay.FindAction("OpenMenu", throwIfNotFound: true);
     }
 
     public void Dispose()
@@ -185,6 +206,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
     private readonly InputAction m_GamePlay_Place;
     private readonly InputAction m_GamePlay_OpenInventory;
     private readonly InputAction m_GamePlay_Slash;
+    private readonly InputAction m_GamePlay_OpenMenu;
     public struct GamePlayActions
     {
         private @PlayerInput m_Wrapper;
@@ -193,6 +215,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         public InputAction @Place => m_Wrapper.m_GamePlay_Place;
         public InputAction @OpenInventory => m_Wrapper.m_GamePlay_OpenInventory;
         public InputAction @Slash => m_Wrapper.m_GamePlay_Slash;
+        public InputAction @OpenMenu => m_Wrapper.m_GamePlay_OpenMenu;
         public InputActionMap Get() { return m_Wrapper.m_GamePlay; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -214,6 +237,9 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @Slash.started += instance.OnSlash;
             @Slash.performed += instance.OnSlash;
             @Slash.canceled += instance.OnSlash;
+            @OpenMenu.started += instance.OnOpenMenu;
+            @OpenMenu.performed += instance.OnOpenMenu;
+            @OpenMenu.canceled += instance.OnOpenMenu;
         }
 
         private void UnregisterCallbacks(IGamePlayActions instance)
@@ -230,6 +256,9 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @Slash.started -= instance.OnSlash;
             @Slash.performed -= instance.OnSlash;
             @Slash.canceled -= instance.OnSlash;
+            @OpenMenu.started -= instance.OnOpenMenu;
+            @OpenMenu.performed -= instance.OnOpenMenu;
+            @OpenMenu.canceled -= instance.OnOpenMenu;
         }
 
         public void RemoveCallbacks(IGamePlayActions instance)
@@ -253,5 +282,6 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         void OnPlace(InputAction.CallbackContext context);
         void OnOpenInventory(InputAction.CallbackContext context);
         void OnSlash(InputAction.CallbackContext context);
+        void OnOpenMenu(InputAction.CallbackContext context);
     }
 }

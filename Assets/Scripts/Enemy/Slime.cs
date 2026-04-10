@@ -105,7 +105,7 @@ public class Slime : Enemy, IAttacker, IDamageable
         if (hit.collider is not null && hit.collider != player.coll && isGround)
         {
             // 施加跳跃力
-            rb.AddForce(new Vector2(0, 1f * jumpForce), ForceMode2D.Impulse);
+            rb.AddForce(new Vector2(0, 2f * jumpForce), ForceMode2D.Impulse);
         }
     }
     

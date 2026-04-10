@@ -106,7 +106,7 @@ public class Zombie : Enemy, IAttacker, IDamageable
         if (hit.collider is not null && hit.collider != player.coll && isGround)
         {
             // 施加跳跃力
-            rb.AddForce(new Vector2(0, 0.3f * jumpForce), ForceMode2D.Impulse);
+            rb.AddForce(new Vector2(0, 0.8f * jumpForce), ForceMode2D.Impulse);
         }
     }
     
